@@ -203,55 +203,56 @@
           <section class="col-span-5 bg-white rounded-[28px] p-5 shadow-[0_8px_24px_rgba(22,101,52,0.09)] border-2 border-emerald-100 flex flex-col justify-between gap-3">
 
             <!-- タイトル＆タップでお花を選べる正方形枠 -->
-            <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-4">
               <button type="button" onclick="openEncyclopediaModal()" title="タップしておはなをえらぶ"
-                class="group relative w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-pink-50 border-2 border-amber-300 hover:border-pink-400 shadow-xs flex items-center justify-center shrink-0 p-1.5 transition cursor-pointer">
+                class="group relative w-24 h-24 rounded-[26px] bg-gradient-to-br from-amber-50 via-white to-pink-50 border-[3px] border-amber-300 hover:border-pink-400 shadow-xs flex items-center justify-center shrink-0 p-2 transition cursor-pointer">
                 <div id="home-title-icon" class="w-full h-full flex items-center justify-center">
                   <!-- JSで初期は「たね」、飾った後は「花のみ」を描画 -->
                 </div>
-                <span class="absolute -bottom-1.5 px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900 text-[9px] font-extrabold shadow-2xs group-hover:bg-pink-500 group-hover:text-white transition">
+                <span class="absolute -bottom-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-extrabold shadow-2xs group-hover:bg-pink-500 group-hover:text-white transition">
                   えらぶ
                 </span>
               </button>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-emerald-600 tracking-wide mb-0.5">
+                <div class="text-[15px] font-extrabold text-emerald-600 tracking-wide mb-0.5">
                   小学生　算数トレーニング
                 </div>
-                <h1 class="text-[31px] font-extrabold text-slate-800 leading-[1.15] tracking-tight">
+                <h1 class="text-[42px] font-extrabold text-slate-800 leading-[1.05] tracking-tight">
                   たし算・ひき算
                 </h1>
-                <p id="home-featured-label" class="text-[11px] font-extrabold text-amber-700 mt-1 truncate">
+                <p id="home-featured-label" class="text-[15px] font-extrabold text-amber-700 mt-1 truncate">
                   ひだりの わくをタップで おはなを かざれるよ
                 </p>
               </div>
             </div>
 
             <!-- 育成中のタネ・鉢カード -->
-            <div class="rounded-2xl bg-gradient-to-b from-sky-50/70 via-emerald-50/40 to-amber-50/50 p-4 border-2 border-emerald-100 shadow-inner flex flex-col justify-between gap-2.5 flex-1">
-              <div class="flex items-center gap-4">
-                <div id="home-seed-pot-visual" class="w-28 h-28 rounded-2xl bg-white/95 border-2 border-emerald-200 flex items-center justify-center shrink-0 p-1.5 shadow-2xs">
+            <div class="rounded-2xl bg-gradient-to-b from-sky-50/70 via-emerald-50/40 to-amber-50/50 p-4 border-2 border-emerald-100 shadow-inner flex flex-col justify-between gap-3 flex-1">
+              <div class="flex flex-col items-center justify-center text-center gap-2.5 flex-1 min-h-0">
+                <div id="home-seed-pot-visual" class="w-44 h-44 rounded-[28px] bg-white/95 border-2 border-emerald-200 flex items-center justify-center mx-auto p-2 shadow-2xs">
                   <!-- JSで現在のタネ・ふたば・つぼみ鉢を描画 -->
                 </div>
-                <div class="flex-1 min-w-0">
-                  <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold mb-1">
-                    <i class="fa-solid fa-seedling text-emerald-600"></i>
-                    <span>そだてている タネ</span>
-                  </div>
-                  <div id="home-seed-stage-name" class="text-lg font-extrabold text-slate-800 leading-tight">
-                    ふしぎな タネ（Lv.0）
-                  </div>
-                  <p id="home-seed-stage-desc" class="text-xs font-bold text-slate-600 mt-1 leading-snug">
-                    もんだいを といて みずを あげると めが でるよ！
-                  </p>
+                <div class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[13px] font-extrabold">
+                  <i class="fa-solid fa-seedling text-emerald-600"></i>
+                  <span>そだてている タネ</span>
                 </div>
+                <div id="home-seed-stage-name" class="text-[28px] font-extrabold text-slate-800 leading-tight">
+                  ふしぎな タネ
+                </div>
+                <div id="home-seed-stage-level" class="text-[18px] font-extrabold text-amber-600 leading-none">
+                  Lv.0
+                </div>
+                <p id="home-seed-stage-desc" class="text-[15px] font-bold text-slate-600 leading-snug max-w-[420px]">
+                  もんだいを といて みずを あげると めが でるよ！
+                </p>
               </div>
 
               <div>
-                <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+                <div class="flex items-center justify-between text-[15px] font-extrabold mb-1.5">
                   <span class="text-emerald-800">おはなが さくまで</span>
                   <span id="home-seed-remain-text" class="text-amber-600">あと 10 もん！</span>
                 </div>
-                <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-emerald-200 p-0.5">
+                <div class="w-full h-4 bg-white rounded-full overflow-hidden border border-emerald-200 p-0.5">
                   <div id="home-seed-bar" class="h-full rounded-full bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
                 </div>
               </div>
@@ -315,7 +316,7 @@
             </div>
 
             <!-- コース1〜4一覧 -->
-            <div id="course-list-container" class="flex-1 flex flex-col justify-between gap-2">
+            <div id="course-list-container" class="flex-1 grid grid-rows-4 gap-3">
               <!-- JSでコース1〜4を生成 -->
             </div>
 
@@ -1520,7 +1521,8 @@
 
       const seedInfo = getSeedGrowthInfo(saveData.seedExp);
       document.getElementById('home-seed-pot-visual').innerHTML = renderGardenPotSVG(seedInfo.lv, true);
-      document.getElementById('home-seed-stage-name').textContent = `${seedInfo.name}（Lv.${seedInfo.lv}）`;
+      document.getElementById('home-seed-stage-name').textContent = seedInfo.name;
+      document.getElementById('home-seed-stage-level').textContent = `Lv.${seedInfo.lv}`;
       document.getElementById('home-seed-stage-desc').textContent = seedInfo.desc;
       document.getElementById('home-seed-remain-text').textContent = `あと ${seedInfo.remain} もん！`;
       document.getElementById('home-seed-bar').style.width = `${(seedInfo.step / EXP_PER_BLOOM) * 100}%`;
@@ -1551,12 +1553,12 @@
         if (!st.unlocked) {
           return `
             <button type="button" disabled
-              class="course-card w-full text-left bg-slate-100/90 rounded-[22px] border-2 border-slate-200 overflow-hidden flex items-stretch min-h-[92px] opacity-75 cursor-not-allowed">
-              <div class="w-24 shrink-0 bg-slate-300 flex flex-col items-center justify-center text-white px-2">
+              class="course-card w-full h-full text-left bg-slate-100/90 rounded-[22px] border-2 border-slate-200 overflow-hidden flex items-stretch min-h-[118px] opacity-75 cursor-not-allowed">
+              <div class="w-28 shrink-0 bg-slate-300 flex flex-col items-center justify-center text-white px-2">
                 <span class="text-[11px] font-extrabold opacity-90">コース</span>
                 <span class="text-3xl font-extrabold leading-none">${course.num}</span>
               </div>
-              <div class="flex-1 px-4 py-2.5 flex flex-col justify-center min-w-0">
+              <div class="flex-1 px-5 py-3 flex flex-col justify-center min-w-0">
                 <div class="text-base font-extrabold text-slate-500 truncate">${course.title}</div>
                 <div class="text-xs font-bold text-slate-400 mt-0.5 flex items-center gap-1">
                   <i class="fa-solid fa-lock"></i>
@@ -1570,14 +1572,14 @@
         return `
           <button type="button" onclick="openQuestionCountModal('${modeObj.id}', ${course.num})"
             style="border-bottom: 5px solid ${course.borderBottomColor};"
-            class="course-card w-full text-left bg-white rounded-[22px] border-t border-x border-slate-200/80 overflow-hidden flex items-stretch min-h-[92px]">
+            class="course-card w-full h-full text-left bg-white rounded-[22px] border-t border-x border-slate-200/80 overflow-hidden flex items-stretch min-h-[118px]">
             <div style="background: ${course.bandGradient};"
-              class="course-band-gloss w-24 shrink-0 flex flex-col items-center justify-center text-white px-2">
+              class="course-band-gloss w-28 shrink-0 flex flex-col items-center justify-center text-white px-2">
               <span class="text-[11px] font-extrabold opacity-95 leading-none mb-0.5">コース</span>
               <span class="text-3xl font-extrabold leading-none">${course.num}</span>
             </div>
 
-            <div class="flex-1 px-4 py-2.5 flex flex-col justify-center min-w-0">
+            <div class="flex-1 px-5 py-3 flex flex-col justify-center min-w-0">
               <div class="text-lg font-extrabold text-slate-800 leading-snug truncate">
                 ${course.title}
               </div>
@@ -1587,7 +1589,7 @@
             </div>
 
             <div class="flex items-center gap-3 pr-4 pl-2 shrink-0">
-              <div class="w-28 text-center">
+              <div class="w-32 text-center">
                 <div class="flex items-baseline justify-center gap-0.5 leading-none mb-1">
                   <span class="text-xs font-extrabold ${course.textAccent}">Lv.</span>
                   <span class="text-2xl font-extrabold ${course.textAccent}">${st.lv}</span>
