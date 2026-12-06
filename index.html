@@ -156,6 +156,39 @@
     .count-choice-card:active {
       transform: translateY(2px);
     }
+
+    /* ホームは余った高さを活用。図鑑は拡大ステージの外で画面内に収める。 */
+    #screen-home { box-sizing: border-box; }
+    @keyframes fitFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    #screen-home.animate-pop, #modal-encyclopedia > div.animate-pop {
+      animation: fitFadeIn 0.28s ease-out forwards;
+    }
+    #modal-encyclopedia { box-sizing: border-box; padding: 12px; }
+    #modal-encyclopedia > div {
+      box-sizing: border-box;
+      height: min(820px, calc(100dvh - 24px));
+      max-height: calc(100dvh - 24px);
+      min-height: 0;
+      overflow: auto;
+    }
+    #zukan-grid { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    @media (max-width: 640px) {
+      #zukan-detail-bar { flex-wrap: wrap; }
+      #zukan-detail-bar > div:first-child { flex-basis: 100%; }
+      #zukan-detail-bar > div:last-child { margin-left: auto; }
+    }
+    @media (max-height: 380px) {
+      #zukan-grid { min-height: 100px; }
+    }
+    /* 正答した十の位の先頭の0だけを消す。枠と正答判定は維持する。 */
+    @keyframes hissanLeadingZeroFade {
+      0%, 35% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .hissan-leading-zero { animation: hissanLeadingZeroFade 0.85s ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .hissan-leading-zero { animation-duration: 0.01s; }
+    }
   </style>
 </head>
 <body>
@@ -164,7 +197,7 @@
 
       <!-- ==================== 1. ホーム画面（2カラム構成） ==================== -->
       <div id="screen-home" class="w-full px-4 pt-2.5 pb-2 flex flex-col gap-2 animate-pop">
-        <div class="grid grid-cols-12 gap-4 items-stretch">
+        <div class="grid grid-cols-12 gap-4 items-stretch flex-1">
 
           <!-- 左パネル（5/12）：タイトル横の正方形枠（初期はタネ／開花後に好きな花を飾る）＋育成ポット＋ずかん -->
           <section class="col-span-5 bg-white rounded-[28px] p-5 shadow-[0_8px_24px_rgba(22,101,52,0.09)] border-2 border-emerald-100 flex flex-col justify-between gap-3">
@@ -702,6 +735,10 @@
         </div>
       </div>
 
+
+    </div>
+  </div>
+
       <!-- モーダルD：おはなずかん（全50種類・花のみ表示・タップで観察＋右下の黄色い「かざる」ボタンで飾る） -->
       <div id="modal-encyclopedia" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-2.5 sm:p-4">
         <div class="bg-white rounded-[28px] max-w-4xl w-full max-h-[86dvh] flex flex-col p-4 sm:p-5 border-4 border-pink-200 shadow-2xl animate-pop">
@@ -765,8 +802,6 @@
         </div>
       </div>
 
-    </div>
-  </div>
 
   <!-- ==================== JavaScript ==================== -->
   <script>
@@ -775,29 +810,46 @@
        ========================================================================== */
     function fitScreenToViewport() {
       const stage = document.getElementById('app-stage');
-      if (!stage) return;
+      const home = document.getElementById('screen-home');
+      const viewport = document.getElementById('app-viewport');
+      if (!stage || !home || !viewport) return;
 
-      stage.style.transform = 'none';
+      const homeVisible = !home.classList.contains('hidden');
+      // Measure layout dimensions (unaffected by transforms) without the previous expansion.
+      home.style.minHeight = '';
       const naturalH = stage.scrollHeight;
       const naturalW = stage.scrollWidth;
-      const availH = window.innerHeight - 10;
-      const availW = window.innerWidth - 10;
-
+      const availH = Math.max(1, viewport.clientHeight - 10);
+      const availW = Math.max(1, viewport.clientWidth - 10);
       if (naturalH <= 0 || naturalW <= 0) return;
 
-      const scaleH = availH / naturalH;
-      const scaleW = availW / naturalW;
-      const scale = Math.min(1.42, scaleH, scaleW);
-      stage.style.transform = `scale(${scale.toFixed(4)})`;
+      const scale = Math.min(homeVisible ? 2 : 1.42, availH / naturalH, availW / naturalW);
+      if (homeVisible) {
+        // Expand vertical spacing/cards when width is the limiting dimension.
+        home.style.minHeight = `${Math.max(naturalH, Math.min(850, Math.floor(availH / scale)))}px`;
+      }
+      // Recheck after expansion and round down, never above the available area.
+      const fittedScale = Math.min(scale, availH / stage.scrollHeight, availW / stage.scrollWidth);
+      stage.style.transform = `scale(${Math.floor(fittedScale * 1000000) / 1000000})`;
     }
 
+    let fitFrame = 0;
     function scheduleFitScreen() {
-      requestAnimationFrame(fitScreenToViewport);
+      if (fitFrame) return;
+      fitFrame = requestAnimationFrame(() => {
+        fitFrame = 0;
+        fitScreenToViewport();
+      });
     }
 
     window.addEventListener('resize', scheduleFitScreen);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitScreen);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(scheduleFitScreen);
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      const stageObserver = new ResizeObserver(scheduleFitScreen);
+      stageObserver.observe(document.getElementById('app-stage'));
     }
 
     /* ==========================================================================
@@ -2087,13 +2139,15 @@
       function cellBox(id, displayVal, isSmallMemo = false) {
         const isTarget = activeId === id && !session.isAnswered;
         const hasVal = displayVal !== undefined && displayVal !== '';
+        const fadeLeadingZero = h.op === '−' && id === 'ansTens' && h.ansTens === 0 &&
+          String(displayVal) === '0' && session.hissanStepIdx >= h.steps.length;
         const sizeCls = isSmallMemo ? 'w-[76px] h-[52px] text-2xl' : 'w-[86px] h-[76px] text-4xl';
         const stateCls = isTarget
           ? 'bg-amber-100 border-4 border-amber-500 text-slate-900 hissan-active-cell'
           : (hasVal ? 'bg-emerald-50 border-2 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-2 border-dashed border-slate-300 text-slate-300');
         return `
           <div class="${sizeCls} rounded-2xl ${stateCls} font-extrabold flex items-center justify-center transition">
-            ${hasVal ? displayVal : (isTarget ? '？' : '')}
+            ${hasVal ? (fadeLeadingZero ? '<span class="hissan-leading-zero">0</span>' : displayVal) : (isTarget ? '？' : '')}
           </div>
         `;
       }
