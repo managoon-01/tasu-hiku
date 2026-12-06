@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>たし算・ひき算｜小学生 算数トレーニング</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      background-color: #F4F9F4;
+      background-image: radial-gradient(#D5E8D4 1.6px, transparent 1.6px);
+      background-size: 22px 22px;
+      color: #1E293B;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 画面自動フィット用ラッパー */
+    #app-viewport {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app-stage {
+      width: 1180px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* 立体感のあるコースカード */
+    .course-card {
+      position: relative;
+      transition: transform 0.13s ease, box-shadow 0.13s ease, filter 0.13s ease;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.05);
+    }
+    .course-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 20px rgba(15, 23, 42, 0.13), 0 3px 6px rgba(15, 23, 42, 0.07);
+    }
+    .course-card:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.09);
+    }
+
+    .course-band-gloss {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.36), inset -2px 0 4px rgba(0, 0, 0, 0.06);
+    }
+
+    /* 押し心地のある3Dボタン */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16);
+    }
+
+    /* テンキー */
+    .numpad-key {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+    }
+    .numpad-key:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    /* 筆算の斜線（繰り下がり元） */
+    .hissan-slashed {
+      position: relative;
+      color: #94A3B8;
+    }
+    .hissan-slashed::after {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      top: 50%;
+      height: 3.5px;
+      background-color: #EF4444;
+      border-radius: 999px;
+      transform: rotate(-32deg);
+      pointer-events: none;
+    }
+
+    /* 筆算のアクティブ入力マス発光 */
+    @keyframes pulseCell {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22); }
+    }
+    .hissan-active-cell {
+      animation: pulseCell 1.2s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.34s ease-in-out;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    .animate-sway {
+      transform-origin: 60px 60px;
+      animation: gentleSway 3.4s ease-in-out infinite;
+    }
+
+    .count-choice-card {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .count-choice-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    }
+    .count-choice-card:active {
+      transform: translateY(2px);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-viewport">
+    <div id="app-stage">
+
+      <!-- ==================== 1. ホーム画面（2カラム構成） ==================== -->
+      <div id="screen-home" class="w-full px-4 pt-2.5 pb-2 flex flex-col gap-2 animate-pop">
+        <div class="grid grid-cols-12 gap-4 items-stretch">
+
+          <!-- 左パネル（5/12）：タイトル横の正方形枠（初期はタネ／開花後に好きな花を飾る）＋育成ポット＋ずかん -->
+          <section class="col-span-5 bg-white rounded-[28px] p-5 shadow-[0_8px_24px_rgba(22,101,52,0.09)] border-2 border-emerald-100 flex flex-col justify-between gap-3">
+
+            <!-- タイトル＆タップでお花を選べる正方形枠 -->
+            <div class="flex items-center gap-3.5">
+              <button type="button" onclick="openEncyclopediaModal()" title="タップしておはなをえらぶ"
+                class="group relative w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-pink-50 border-2 border-amber-300 hover:border-pink-400 shadow-xs flex items-center justify-center shrink-0 p-1.5 transition cursor-pointer">
+                <div id="home-title-icon" class="w-full h-full flex items-center justify-center">
+                  <!-- JSで初期は「たね」、飾った後は「花のみ」を描画 -->
+                </div>
+                <span class="absolute -bottom-1.5 px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900 text-[9px] font-extrabold shadow-2xs group-hover:bg-pink-500 group-hover:text-white transition">
+                  えらぶ
+                </span>
+              </button>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-emerald-600 tracking-wide mb-0.5">
+                  小学生　算数トレーニング
+                </div>
+                <h1 class="text-[31px] font-extrabold text-slate-800 leading-[1.15] tracking-tight">
+                  たし算・ひき算
+                </h1>
+                <p id="home-featured-label" class="text-[11px] font-extrabold text-amber-700 mt-1 truncate">
+                  ひだりの わくをタップで おはなを かざれるよ
+                </p>
+              </div>
+            </div>
+
+            <!-- 育成中のタネ・鉢カード -->
+            <div class="rounded-2xl bg-gradient-to-b from-sky-50/70 via-emerald-50/40 to-amber-50/50 p-4 border-2 border-emerald-100 shadow-inner flex flex-col justify-between gap-2.5 flex-1">
+              <div class="flex items-center gap-4">
+                <div id="home-seed-pot-visual" class="w-28 h-28 rounded-2xl bg-white/95 border-2 border-emerald-200 flex items-center justify-center shrink-0 p-1.5 shadow-2xs">
+                  <!-- JSで現在のタネ・ふたば・つぼみ鉢を描画 -->
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold mb-1">
+                    <i class="fa-solid fa-seedling text-emerald-600"></i>
+                    <span>そだてている タネ</span>
+                  </div>
+                  <div id="home-seed-stage-name" class="text-lg font-extrabold text-slate-800 leading-tight">
+                    ふしぎな タネ（Lv.0）
+                  </div>
+                  <p id="home-seed-stage-desc" class="text-xs font-bold text-slate-600 mt-1 leading-snug">
+                    もんだいを といて みずを あげると めが でるよ！
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+                  <span class="text-emerald-800">おはなが さくまで</span>
+                  <span id="home-seed-remain-text" class="text-amber-600">あと 10 もん！</span>
+                </div>
+                <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-emerald-200 p-0.5">
+                  <div id="home-seed-bar" class="h-full rounded-full bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- おはなずかんボタン（全50種類） -->
+            <button type="button" onclick="openEncyclopediaModal()"
+              class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-extrabold text-base btn-3d flex items-center justify-between">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-book-open"></i>
+                <span>おはなずかんを みる</span>
+              </span>
+              <span class="px-3 py-0.5 rounded-full bg-white/25 text-xs font-extrabold">
+                あつめた おはな <span id="home-zukan-count">0</span> / 50
+              </span>
+            </button>
+
+            <!-- サウンド・自動保存・リセット -->
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleSound()" id="home-sound-btn"
+                  class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 inline-flex items-center gap-1.5 text-xs font-extrabold btn-3d">
+                  <i id="home-sound-icon" class="fa-solid fa-volume-high text-emerald-600"></i>
+                  <span id="home-sound-label">おと ON</span>
+                </button>
+                <span id="autosave-indicator" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                  <i class="fa-solid fa-cloud-arrow-up mr-1"></i>じどうほぞん ずみ
+                </span>
+              </div>
+
+              <div>
+                <button type="button" id="reset-trigger-btn" onclick="showResetConfirm()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 underline">
+                  きろくをリセット
+                </button>
+                <span id="reset-confirm-box" class="hidden inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-600">
+                  <span>消す？</span>
+                  <button type="button" onclick="resetAllSaveData()" class="px-2 py-0.5 rounded-lg bg-rose-500 text-white">はい</button>
+                  <button type="button" onclick="hideResetConfirm()" class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-700">やめる</button>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 右パネル（7/12）：たし算・ひき算モード切替 ＋ コース1〜4 ＋ 独立した金色のSコース -->
+          <section class="col-span-7 flex flex-col justify-between gap-2.5">
+            <!-- モード切替タブ（たし算＝オレンジ系統／ひき算＝青系統） -->
+            <div class="grid grid-cols-2 gap-3 bg-white p-2 rounded-[22px] border-2 border-slate-200/80 shadow-xs">
+              <button type="button" id="mode-tab-add" onclick="selectMode('add')"
+                class="py-2.5 px-4 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 transition btn-3d bg-gradient-to-r from-orange-500 to-amber-500 text-white">
+                <span class="w-8 h-8 rounded-xl bg-white/25 flex items-center justify-center text-xl">＋</span>
+                <span>たし算</span>
+                <span id="mode-add-badge" class="px-2 py-0.5 rounded-full bg-white/25 text-xs">Lv.0</span>
+              </button>
+
+              <button type="button" id="mode-tab-sub" onclick="selectMode('sub')"
+                class="py-2.5 px-4 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 transition bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200">
+                <span class="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center text-xl">−</span>
+                <span>ひき算</span>
+                <span id="mode-sub-badge" class="px-2 py-0.5 rounded-full bg-sky-200/80 text-sky-900 text-xs">Lv.0</span>
+              </button>
+            </div>
+
+            <!-- コース1〜4一覧 -->
+            <div id="course-list-container" class="flex-1 flex flex-col justify-between gap-2">
+              <!-- JSでコース1〜4を生成 -->
+            </div>
+
+            <!-- 独立した金色の細いSコース（たし算・ひき算ミックス文章問題） -->
+            <button type="button" onclick="openQuestionCountModal('mix', 5)"
+              style="background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 48%, #D97706 100%); border-bottom: 4px solid #92400E;"
+              class="course-card w-full rounded-2xl px-4 py-2.5 text-white flex items-center justify-between gap-3 shadow-md">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="px-3 py-1 rounded-xl bg-white text-amber-700 font-extrabold text-sm shadow-2xs shrink-0 flex items-center gap-1">
+                  <i class="fa-solid fa-crown text-amber-500"></i>Sコース
+                </span>
+                <div class="text-left min-w-0">
+                  <div class="text-sm font-extrabold text-white drop-shadow-2xs truncate">
+                    ぶんしょうもんだい（たし算・ひき算ミックス）
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span id="scourse-lv-text" class="px-2.5 py-0.5 rounded-full bg-amber-950/30 text-white text-xs font-extrabold">
+                  Lv.0
+                </span>
+                <span class="w-7 h-7 rounded-full bg-white text-amber-700 flex items-center justify-center text-xs font-extrabold shadow-2xs">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </span>
+              </div>
+            </button>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- ==================== 2. プレイ画面 ==================== -->
+      <div id="screen-play" class="hidden w-full px-4 py-2.5 animate-pop">
+        <div class="grid grid-cols-12 gap-3.5 items-stretch">
+
+          <!-- 左カラム（7/12）：上部バー＋問題・筆算・ヒント -->
+          <div class="col-span-7 flex flex-col gap-2.5">
+            <!-- ヘッダーバー（重複ヒントボタンなし） -->
+            <header class="bg-white rounded-2xl px-3.5 py-2 border-2 border-slate-200 shadow-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" onclick="openQuitConfirmModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-extrabold text-xs btn-3d shrink-0">
+                  <i class="fa-solid fa-arrow-left mr-1"></i>もどる
+                </button>
+                <span id="play-course-badge" class="px-3 py-1 rounded-lg text-white font-extrabold text-xs shrink-0">たし算 コース1</span>
+                <span id="play-course-title" class="font-extrabold text-sm text-slate-800 truncate"></span>
+              </div>
+
+              <div class="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs shrink-0">
+                せいかい <span id="play-progress-text" class="text-sm">0 / 5</span> 問
+              </div>
+            </header>
+
+            <!-- A：通常コース（コース1〜3）表示エリア -->
+            <div id="play-area-normal" class="flex-1 bg-white rounded-3xl p-4 border-2 border-slate-200/90 shadow-sm flex flex-col justify-between gap-2.5">
+              <!-- 式カード -->
+              <div class="rounded-2xl bg-slate-50 border-2 border-slate-200 px-5 py-4 flex items-center justify-center gap-3">
+                <span id="normal-num-a" class="text-5xl font-extrabold text-slate-800 tracking-wide">8</span>
+                <span id="normal-op" class="text-4xl font-extrabold text-orange-500">＋</span>
+                <span id="normal-num-b" class="text-5xl font-extrabold text-slate-800 tracking-wide">5</span>
+                <span class="text-4xl font-extrabold text-slate-400">＝</span>
+                <div id="normal-answer-box" class="min-w-[116px] h-[68px] rounded-2xl bg-white border-4 border-amber-400 px-4 flex items-center justify-center shadow-inner">
+                  <span id="normal-answer-display" class="text-5xl font-extrabold text-slate-300">？</span>
+                </div>
+              </div>
+
+              <!-- ヒント切替ボタン（式の下に1つだけ配置） -->
+              <div class="flex items-center justify-between px-1">
+                <button type="button" id="hint-toggle-btn" onclick="toggleHintVisibility()"
+                  class="px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 border-b-4 border-amber-500 text-slate-900 font-extrabold text-xs btn-3d inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-lightbulb text-amber-700"></i>
+                  <span id="hint-toggle-label">ヒントを みる</span>
+                </button>
+                <span class="text-[11px] font-bold text-slate-400">こまったら ヒントボタンを おしてね</span>
+              </div>
+
+              <!-- 高さを固定確保したヒントパネル（表示/非表示を切り替えても上の式が動かない） -->
+              <div class="h-[228px] rounded-2xl border-2 border-amber-200/80 bg-amber-50/50 p-3 flex flex-col justify-center overflow-hidden">
+                <div id="hint-hidden-placeholder" class="text-center text-xs font-bold text-slate-400">
+                  <i class="fa-solid fa-circle-question text-amber-400 mr-1"></i>
+                  「ヒントを みる」を おすと、かんがえかたが でるよ！
+                </div>
+
+                <div id="hint-visible-content" class="hidden h-full flex flex-col justify-between gap-2">
+                  <div id="hint-text-box" class="bg-white rounded-xl px-3.5 py-2 border border-amber-300 text-xs font-extrabold text-slate-800 leading-snug">
+                    ヒントのぶんしょう
+                  </div>
+                  <div id="hint-diagram-box" class="flex-1 bg-white rounded-xl p-2.5 border border-amber-200 flex items-center justify-center overflow-hidden">
+                    <!-- JSで区切られたマス目の丸ブロック図を描画 -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- B：コース4（ステップ式筆算・方眼なし白背景・大きく表示＆右側に手順ガイド統合） -->
+            <div id="play-area-hissan" class="hidden flex-1 bg-white rounded-3xl p-4 border-2 border-slate-200/90 shadow-sm flex flex-col justify-between gap-3">
+              <div class="flex-1 grid grid-cols-12 gap-3.5 items-stretch">
+                <!-- 左側（7/12）：方眼なしの大きな筆算盤 -->
+                <div class="col-span-7 bg-white rounded-2xl border-2 border-slate-200 p-3 flex items-center justify-center">
+                  <div id="hissan-grid-container" class="flex items-center justify-center">
+                    <!-- JSで大きな筆算マスを生成 -->
+                  </div>
+                </div>
+
+                <!-- 右側（5/12）：手順ステップ一覧＆いまの手順の考え方ガイド -->
+                <div class="col-span-5 flex flex-col justify-between gap-2.5">
+                  <div class="rounded-2xl bg-slate-50 border-2 border-slate-200 p-3">
+                    <div class="text-xs font-extrabold text-slate-500 mb-2 flex items-center gap-1.5">
+                      <i class="fa-solid fa-list-ol text-amber-500"></i>
+                      <span>ひっ算の てじゅん</span>
+                    </div>
+                    <div id="hissan-steps-list" class="flex flex-col gap-1.5">
+                      <!-- JSでステップバッジを生成 -->
+                    </div>
+                  </div>
+
+                  <div class="flex-1 rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 flex flex-col justify-center gap-1.5">
+                    <div class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-800">
+                      <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                      <span id="hissan-guide-title">てじゅん 1</span>
+                    </div>
+                    <p id="hissan-guide-text" class="text-sm font-extrabold text-slate-800 leading-relaxed">
+                      一のくらいを たそう！
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- C：Sコース（独立した文章問題：純粋な問題文のみ＋タップで開く筆算メモ） -->
+            <div id="play-area-word" class="hidden flex-1 bg-white rounded-3xl p-4 border-2 border-amber-300 shadow-sm flex flex-col justify-between gap-3">
+              <!-- 純粋な問題文だけを大きく表示 -->
+              <div class="rounded-2xl bg-amber-50/60 border-2 border-amber-200 px-5 py-4 flex flex-col gap-1.5">
+                <p id="word-problem-text" class="text-xl font-extrabold text-slate-800 leading-relaxed">
+                  もんだいぶんが ここに はいります。
+                </p>
+                <div id="word-inline-alert" class="hidden text-xs font-extrabold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1">
+                </div>
+              </div>
+
+              <!-- しき ＆ こたえ 入力エリア -->
+              <div class="grid grid-cols-12 gap-2.5 items-stretch">
+                <!-- しき入力枠（8/12）：〇 ＋ △ ＝ □ -->
+                <div id="word-formula-card" onclick="setWordActiveField('left')"
+                  class="col-span-8 cursor-pointer rounded-2xl bg-amber-50/70 border-2 border-amber-400 ring-2 ring-amber-200 p-3 transition flex flex-col justify-between gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-600">しき</span>
+                    <span id="word-formula-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">入力中</span>
+                  </div>
+                  <div class="flex items-center justify-center gap-1.5 text-2xl font-extrabold">
+                    <button type="button" id="word-left-num" onclick="event.stopPropagation(); setWordActiveField('left')"
+                      class="min-w-[52px] py-1 px-1.5 rounded-xl bg-white border-2 border-amber-400 text-center text-slate-300">？</button>
+                    <span id="word-op-display" class="min-w-[26px] text-center text-slate-300">？</span>
+                    <button type="button" id="word-right-num" onclick="event.stopPropagation(); setWordActiveField('right')"
+                      class="min-w-[52px] py-1 px-1.5 rounded-xl bg-white border border-slate-300 text-center text-slate-300">？</button>
+                    <span id="word-eq-display" class="min-w-[26px] text-center text-slate-300">＝</span>
+                    <button type="button" id="word-formula-ans" onclick="event.stopPropagation(); setWordActiveField('formulaAns')"
+                      class="min-w-[56px] py-1 px-1.5 rounded-xl bg-white border border-slate-300 text-center text-slate-300">？</button>
+                  </div>
+                </div>
+
+                <!-- こたえ入力枠（4/12） -->
+                <div id="word-answer-card" onclick="setWordActiveField('answer')"
+                  class="col-span-4 cursor-pointer rounded-2xl bg-slate-50 border-2 border-slate-200 p-3 transition flex flex-col justify-between gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-600">こたえ</span>
+                    <span id="word-answer-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">入力中</span>
+                  </div>
+                  <div class="flex items-baseline justify-end gap-1.5">
+                    <span id="word-answer-display" class="text-3xl font-extrabold text-slate-300">？</span>
+                    <span id="word-answer-unit" class="text-base font-extrabold text-slate-700">こ</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 筆算が必要な問題で表示される「タップで開く筆算メモ」 -->
+              <div id="word-scratchpad-section" class="hidden">
+                <button type="button" id="word-scratch-open-btn" onclick="openWordScratchpad()"
+                  class="w-full py-2.5 px-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-dashed border-sky-300 text-sky-800 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-pen-to-square text-sky-600"></i>
+                  <span>ひっ算メモを つかう（タップして ひらく）</span>
+                </button>
+
+                <div id="word-scratch-board" class="hidden rounded-2xl bg-white border-2 border-sky-300 p-2.5 flex items-center justify-between gap-3">
+                  <div class="flex-1 flex items-center justify-center" id="word-scratch-grid">
+                    <!-- JSで大きな筆算メモマスを描画 -->
+                  </div>
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <button type="button" onclick="setScratchSlash()"
+                      class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs">
+                      ／ しゃせん
+                    </button>
+                    <button type="button" onclick="clearWordScratchpad()"
+                      class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
+                      メモをけす
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右カラム（5/12）：育成ポット＋テンキー＋こたえあわせ -->
+          <div class="col-span-5 flex flex-col gap-2.5">
+            <!-- 育成ポットカード -->
+            <div class="bg-white rounded-2xl px-4 py-2.5 border-2 border-emerald-200 shadow-xs flex items-center gap-3.5">
+              <div id="play-seed-icon" class="w-20 h-20 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-center shrink-0 p-1">
+                <!-- JSでポット描画 -->
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span id="play-seed-lv-text" class="text-sm font-extrabold text-slate-800 truncate">ふしぎな タネ（Lv.0）</span>
+                  <span id="play-water-popup" class="hidden px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold animate-pop shrink-0">
+                    <i class="fa-solid fa-droplet mr-0.5"></i>みずやり！
+                  </span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-emerald-200 p-0.5">
+                  <div id="play-seed-bar" class="h-full rounded-full bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <div id="play-seed-remain-text" class="text-[11px] font-bold text-slate-500">
+                  おはなが さくまで あと <span class="text-amber-600 font-extrabold">10</span> もん！
+                </div>
+              </div>
+            </div>
+
+            <!-- テンキー＆回答ボタンカード -->
+            <div class="flex-1 bg-white rounded-3xl p-3.5 border-2 border-slate-200/90 shadow-sm flex flex-col justify-between gap-2.5">
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="inputKey('7')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">7</button>
+                <button type="button" onclick="inputKey('8')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">8</button>
+                <button type="button" onclick="inputKey('9')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">9</button>
+
+                <button type="button" onclick="inputKey('4')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">4</button>
+                <button type="button" onclick="inputKey('5')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">5</button>
+                <button type="button" onclick="inputKey('6')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">6</button>
+
+                <button type="button" onclick="inputKey('1')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">1</button>
+                <button type="button" onclick="inputKey('2')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">2</button>
+                <button type="button" onclick="inputKey('3')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">3</button>
+
+                <button type="button" onclick="inputClear()" class="numpad-key py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-lg font-extrabold text-amber-800">C</button>
+                <button type="button" onclick="inputKey('0')" class="numpad-key py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-2xl font-extrabold text-slate-800">0</button>
+                <button type="button" onclick="inputBackspace()" class="numpad-key py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-base font-extrabold text-rose-700">
+                  <i class="fa-solid fa-delete-left"></i> けす
+                </button>
+              </div>
+
+              <!-- Sコース専用：＋ ・ − ・ ＝ の選択ボタン（こたえあわせの上に配置） -->
+              <div id="word-bottom-op-bar" class="hidden grid grid-cols-3 gap-2">
+                <button type="button" id="word-bottom-plus" onclick="selectWordOperator('＋')"
+                  class="numpad-key py-2.5 rounded-2xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 text-2xl font-extrabold text-orange-700 flex items-center justify-center">
+                  ＋
+                </button>
+                <button type="button" id="word-bottom-minus" onclick="selectWordOperator('−')"
+                  class="numpad-key py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-2xl font-extrabold text-sky-700 flex items-center justify-center">
+                  −
+                </button>
+                <button type="button" id="word-bottom-eq" onclick="pressWordEquals()"
+                  class="numpad-key py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-2xl font-extrabold text-amber-800 flex items-center justify-center">
+                  ＝
+                </button>
+              </div>
+
+              <!-- 判定・次へボタン -->
+              <div>
+                <button type="button" id="check-btn" onclick="submitCurrentAnswer()"
+                  class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg btn-3d">
+                  <i class="fa-solid fa-check mr-1.5"></i>こたえあわせ！
+                </button>
+                <button type="button" id="next-btn" onclick="goNextQuestion()"
+                  class="hidden w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-lg btn-3d animate-pop">
+                  つぎの もんだいへ <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+
+              <!-- フィードバックメッセージ -->
+              <div id="play-feedback" class="min-h-[54px] rounded-2xl px-3.5 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-slate-50 text-slate-600 border border-slate-200 leading-snug">
+                すうじを いれて「こたえあわせ！」を おそう！
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== 3. リザルト画面 ==================== -->
+      <div id="screen-result" class="hidden max-w-lg w-full mx-auto px-4 py-6 flex flex-col justify-center animate-pop">
+        <div class="bg-white rounded-3xl p-6 border-4 border-emerald-300 shadow-xl text-center flex flex-col items-center gap-4">
+          <span class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+            さいごまで しゅうちゅうして がんばったね！
+          </span>
+          <h2 id="result-title" class="text-2xl font-extrabold text-slate-800">
+            コース1 クリア！
+          </h2>
+
+          <div class="bg-emerald-50/60 w-full rounded-2xl p-4 border-2 border-emerald-200 flex flex-col items-center gap-2">
+            <div id="result-plant-visual" class="w-28 h-28 flex items-center justify-center"></div>
+            <div id="result-status-text" class="text-base font-extrabold text-emerald-800">ふしぎな タネ</div>
+            <div class="flex items-center justify-center gap-5 text-xs font-extrabold text-slate-600 mt-1">
+              <span>といた問題：<strong id="result-solved-count" class="text-slate-800">5問</strong></span>
+              <span>ずかん：<strong id="result-zukan-count" class="text-pink-600">0 / 50 しゅるい</strong></span>
+            </div>
+          </div>
+
+          <div class="flex gap-3 w-full mt-1">
+            <button type="button" onclick="retrySession()" class="flex-1 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm btn-3d">
+              もういちど チャレンジ！
+            </button>
+            <button type="button" onclick="backToHome()" class="flex-1 py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm btn-3d">
+              コースえらびにもどる
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 4. モーダル群 ==================== -->
+
+      <!-- モーダルA：何問ちょうせんする？ -->
+      <div id="modal-question-count" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] max-w-[520px] w-full max-h-[92dvh] overflow-y-auto px-6 py-7 shadow-2xl animate-pop text-center">
+          <div id="modal-seed-visual" class="w-24 h-24 mx-auto mb-2 flex items-center justify-center"></div>
+          <h3 class="text-2xl font-extrabold text-slate-800 mb-1">
+            何問 ちょうせんする？
+          </h3>
+          <p id="modal-course-subtitle" class="text-sm font-extrabold text-slate-500 mb-5">
+            たし算 コース1
+          </p>
+
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <button type="button" onclick="startCourseSession(3, 0)"
+              class="count-choice-card bg-white rounded-[22px] border-[3px] border-emerald-400 border-b-[6px] py-4 px-2 flex flex-col items-center justify-center gap-1">
+              <div class="flex items-baseline text-emerald-500">
+                <span class="text-4xl font-extrabold">3</span>
+                <span class="text-base font-extrabold ml-0.5">問</span>
+              </div>
+              <div class="text-xs font-extrabold text-slate-600">サクッと</div>
+            </button>
+
+            <button type="button" onclick="startCourseSession(5, 1)"
+              class="count-choice-card bg-white rounded-[22px] border-[3px] border-orange-400 border-b-[6px] py-4 px-2 flex flex-col items-center justify-center gap-1">
+              <div class="flex items-baseline text-orange-500">
+                <span class="text-4xl font-extrabold">5</span>
+                <span class="text-base font-extrabold ml-0.5">問</span>
+              </div>
+              <div class="text-xs font-extrabold text-slate-600">しゅうちゅう</div>
+              <span class="px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 text-[10px] font-extrabold">+1みずやり</span>
+            </button>
+
+            <button type="button" onclick="startCourseSession(10, 3)"
+              class="count-choice-card bg-white rounded-[22px] border-[3px] border-sky-500 border-b-[6px] py-4 px-2 flex flex-col items-center justify-center gap-1">
+              <div class="flex items-baseline text-sky-600">
+                <span class="text-4xl font-extrabold">10</span>
+                <span class="text-base font-extrabold ml-0.5">問</span>
+              </div>
+              <div class="text-xs font-extrabold text-slate-600">たっぷり</div>
+              <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-extrabold">+3みずやり</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="closeQuestionCountModal()"
+            class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-sm">
+            キャンセル
+          </button>
+        </div>
+      </div>
+
+      <!-- モーダルB：途中終了確認 -->
+      <div id="modal-quit-confirm" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 border-4 border-slate-200 shadow-2xl animate-pop text-center">
+          <h3 class="text-lg font-extrabold text-slate-800 mb-2">ここで やめる？</h3>
+          <p class="text-xs font-bold text-slate-600 leading-relaxed mb-4">
+            ここまでに といた ぶんの せいちょうは のこるよ。
+          </p>
+          <div class="flex gap-2.5">
+            <button type="button" onclick="confirmQuitToHome()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm btn-3d">
+              ここで やめる
+            </button>
+            <button type="button" onclick="closeQuitConfirmModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm btn-3d">
+              つづける
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- モーダルC：開花お祝いモーダル（セット終了時に表示して計算中の集中を妨げない） -->
+      <div id="modal-bloom" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] overflow-y-auto p-6 border-4 border-pink-300 shadow-2xl animate-pop text-center">
+          <div id="bloom-new-badge" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 text-xs font-extrabold mb-1.5">
+            <i class="fa-solid fa-sparkles text-amber-500"></i>
+            <span>……おや？ おはなが さいたよ！</span>
+          </div>
+          <h3 id="bloom-flower-name" class="text-2xl font-extrabold text-slate-800 mb-0.5">
+            チューリップ
+          </h3>
+          <p id="bloom-flower-sci" class="text-xs font-extrabold text-emerald-700 mb-0.5">
+            ユリ科｜春
+          </p>
+          <p id="bloom-flower-lang" class="text-xs font-extrabold text-pink-600 mb-3">
+            花ことば：おもいやり
+          </p>
+
+          <!-- 植木鉢・茎・葉なし！花のみの立体イラスト -->
+          <div id="bloom-flower-visual" class="w-36 h-36 mx-auto rounded-3xl bg-gradient-to-b from-pink-50/70 to-amber-50/50 border-2 border-pink-200 flex items-center justify-center mb-3 p-2 shadow-inner">
+          </div>
+
+          <p id="bloom-flower-desc" class="text-xs font-bold text-slate-600 leading-relaxed mb-4 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+            おはなずかんに とうろく されたよ！
+          </p>
+
+          <div class="flex gap-2.5">
+            <button type="button" onclick="setFeaturedFromBloom()" class="flex-1 py-3 rounded-2xl bg-amber-300 hover:bg-amber-400 border-b-4 border-amber-500 text-slate-900 font-extrabold text-xs btn-3d">
+              <i class="fa-solid fa-star mr-1 text-amber-700"></i>かざる
+            </button>
+            <button type="button" onclick="closeBloomModal()" class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm btn-3d">
+              やったね！つづける
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- モーダルD：おはなずかん（全50種類・花のみ表示・タップで観察＋右下の黄色い「かざる」ボタンで飾る） -->
+      <div id="modal-encyclopedia" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-2.5 sm:p-4">
+        <div class="bg-white rounded-[28px] max-w-4xl w-full max-h-[86dvh] flex flex-col p-4 sm:p-5 border-4 border-pink-200 shadow-2xl animate-pop">
+          <!-- 図鑑ヘッダー -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-pink-100 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-pink-500 text-white flex items-center justify-center text-lg shadow-xs">
+                <i class="fa-solid fa-book-open"></i>
+              </span>
+              <div>
+                <h3 class="text-xl font-extrabold text-slate-800">
+                  おはなずかん（あつめた おはな <span id="zukan-modal-count" class="text-pink-600">0</span> / 50）
+                </h3>
+                <p class="text-xs font-bold text-slate-500">
+                  おはなを タップすると 花ことばと 理科の メモが よめるよ！
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-extrabold">
+                <button type="button" id="zukan-filter-all" onclick="setZukanFilter('all')" class="px-3 py-1 rounded-lg bg-pink-500 text-white">ぜんぶ (50)</button>
+                <button type="button" id="zukan-filter-add" onclick="setZukanFilter('add')" class="px-3 py-1 rounded-lg text-slate-600">たし算 (25)</button>
+                <button type="button" id="zukan-filter-sub" onclick="setZukanFilter('sub')" class="px-3 py-1 rounded-lg text-slate-600">ひき算 (25)</button>
+              </div>
+
+              <button type="button" onclick="closeEncyclopediaModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+                とじる
+              </button>
+            </div>
+          </div>
+
+          <!-- 図鑑グリッド一覧 -->
+          <div id="zukan-grid" class="flex-1 min-h-0 overflow-y-auto py-3 pr-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+            <!-- JSで50種類のお花カード（花のみ表示）を生成 -->
+          </div>
+
+          <!-- 選択中のお花の詳細＆右下の黄色っぽい「かざる」ボタン -->
+          <div id="zukan-detail-bar" class="pt-2.5 border-t-2 border-pink-100 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex-1 min-w-0 bg-pink-50/60 rounded-2xl px-4 py-2 border border-pink-200">
+              <div id="zukan-detail-header" class="text-xs font-extrabold text-pink-700 mb-0.5">
+                さいた おはなを タップしてみよう！
+              </div>
+              <div id="zukan-detail-text" class="text-xs font-bold text-slate-700 leading-relaxed">
+                花ことばと 理科の 植物メモが ここに 表示されるよ。
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="zukan-clear-featured-btn" onclick="clearFeaturedFlower()"
+                class="hidden px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-extrabold">
+                たねにもどす
+              </button>
+              <button type="button" id="zukan-set-featured-btn" onclick="confirmDecorateSelectedFlower()" disabled
+                class="px-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed border-b-4 border-amber-500 text-slate-900 font-extrabold text-sm btn-3d flex items-center gap-1.5">
+                <i class="fa-solid fa-star text-amber-700"></i>
+                <span>かざる</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript ==================== -->
+  <script>
+    /* ==========================================================================
+       0. 自動画面フィット機能
+       ========================================================================== */
+    function fitScreenToViewport() {
+      const stage = document.getElementById('app-stage');
+      if (!stage) return;
+
+      stage.style.transform = 'none';
+      const naturalH = stage.scrollHeight;
+      const naturalW = stage.scrollWidth;
+      const availH = window.innerHeight - 10;
+      const availW = window.innerWidth - 10;
+
+      if (naturalH <= 0 || naturalW <= 0) return;
+
+      const scaleH = availH / naturalH;
+      const scaleW = availW / naturalW;
+      const scale = Math.min(1.42, scaleH, scaleW);
+      stage.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+
+    function scheduleFitScreen() {
+      requestAnimationFrame(fitScreenToViewport);
+    }
+
+    window.addEventListener('resize', scheduleFitScreen);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleFitScreen);
+    }
+
+    /* ==========================================================================
+       1. 効果音エンジン（Web Audio API）
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      },
+
+      tone(freq, type, dur, delay = 0, vol = 0.11) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+
+      click() { this.tone(580, 'sine', 0.055, 0, 0.08); },
+      correct() {
+        this.tone(783.99, 'sine', 0.14, 0, 0.12);
+        this.tone(1046.50, 'sine', 0.22, 0.08, 0.13);
+        this.tone(1318.51, 'sine', 0.28, 0.16, 0.10);
+      },
+      wrong() {
+        this.tone(220, 'triangle', 0.18, 0, 0.11);
+        this.tone(185, 'triangle', 0.22, 0.11, 0.11);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+          this.tone(f, 'sine', 0.24, i * 0.075, 0.13);
+        });
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const icon = document.getElementById('home-sound-icon');
+      const label = document.getElementById('home-sound-label');
+      const btn = document.getElementById('home-sound-btn');
+      if (SoundFX.enabled) {
+        icon.className = 'fa-solid fa-volume-high text-emerald-600';
+        label.textContent = 'おと ON';
+        btn.classList.remove('opacity-60');
+        SoundFX.click();
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+        label.textContent = 'おと OFF';
+        btn.classList.add('opacity-60');
+      }
+    }
+
+    /* ==========================================================================
+       2. モード ＆ コース定義（たし算＝オレンジ系統／ひき算＝青系統）
+       ========================================================================== */
+    const MODES = {
+      add: {
+        id: 'add',
+        name: 'たし算',
+        op: '＋',
+        courses: [
+          {
+            num: 1,
+            title: '10までの たし算',
+            example: '例：3 ＋ 4、6 ＋ 2',
+            bandGradient: 'linear-gradient(180deg, #FDBA74 0%, #FB923C 100%)',
+            borderBottomColor: '#C2410C',
+            textAccent: 'text-orange-600',
+            barColor: 'bg-orange-400',
+            arrowBg: 'bg-orange-400'
+          },
+          {
+            num: 2,
+            title: '１けた ＋ １けた',
+            example: '例：8 ＋ 5、2 ＋ 9',
+            bandGradient: 'linear-gradient(180deg, #FB923C 0%, #F97316 100%)',
+            borderBottomColor: '#9A3412',
+            textAccent: 'text-orange-600',
+            barColor: 'bg-orange-500',
+            arrowBg: 'bg-orange-500'
+          },
+          {
+            num: 3,
+            title: '十何 ＋ １けた',
+            example: '例：12 ＋ 4、16 ＋ 7',
+            bandGradient: 'linear-gradient(180deg, #F97316 0%, #EA580C 100%)',
+            borderBottomColor: '#7C2D12',
+            textAccent: 'text-orange-700',
+            barColor: 'bg-orange-600',
+            arrowBg: 'bg-orange-600'
+          },
+          {
+            num: 4,
+            title: '２けたの たし算（ひっ算）',
+            example: '例：26 ＋ 8、34 ＋ 29',
+            bandGradient: 'linear-gradient(180deg, #EA580C 0%, #C2410C 100%)',
+            borderBottomColor: '#7C2D12',
+            textAccent: 'text-orange-800',
+            barColor: 'bg-orange-700',
+            arrowBg: 'bg-orange-700'
+          }
+        ]
+      },
+      sub: {
+        id: 'sub',
+        name: 'ひき算',
+        op: '−',
+        courses: [
+          {
+            num: 1,
+            title: '１けた − １けた',
+            example: '例：8 − 3、9 − 5',
+            bandGradient: 'linear-gradient(180deg, #7DD3FC 0%, #38BDF8 100%)',
+            borderBottomColor: '#0369A1',
+            textAccent: 'text-sky-600',
+            barColor: 'bg-sky-400',
+            arrowBg: 'bg-sky-400'
+          },
+          {
+            num: 2,
+            title: '十何 − １けた（くり下がりなし）',
+            example: '例：16 − 4、18 − 5',
+            bandGradient: 'linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%)',
+            borderBottomColor: '#075985',
+            textAccent: 'text-sky-600',
+            barColor: 'bg-sky-500',
+            arrowBg: 'bg-sky-500'
+          },
+          {
+            num: 3,
+            title: '十何 − １けた（くり下がりあり）',
+            example: '例：13 − 4、15 − 8',
+            bandGradient: 'linear-gradient(180deg, #3B82F6 0%, #2563EB 100%)',
+            borderBottomColor: '#1E40AF',
+            textAccent: 'text-blue-600',
+            barColor: 'bg-blue-600',
+            arrowBg: 'bg-blue-600'
+          },
+          {
+            num: 4,
+            title: '２けたの ひき算（ひっ算）',
+            example: '例：26 − 9、42 − 17',
+            bandGradient: 'linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%)',
+            borderBottomColor: '#1E3A8A',
+            textAccent: 'text-blue-800',
+            barColor: 'bg-blue-700',
+            arrowBg: 'bg-blue-700'
+          }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       3. 全50種類 植物図鑑（花ことば＋理科メモ）＆立体「花のみ」SVGレンダラー
+       ========================================================================== */
+    const FLOWER_SPECIES = [
+      // 1〜25：たし算コース対応
+      { id: 1,  mode: 'add', course: 1, name: 'チューリップ（あか）', sci: 'ユリ科｜春', lang: 'おもいやり・あいのこころ', shape: 'tulip',   c1: '#FECDD3', c2: '#F43F5E', c3: '#9F1239', center: '#FDE047', desc: '3まいのがくと 3まいのはなびらが ぴったり あわさって さくよ。' },
+      { id: 2,  mode: 'add', course: 1, name: 'チューリップ（きいろ）', sci: 'ユリ科｜春', lang: 'あかるい えがお', shape: 'tulip', c1: '#FEF9C3', c2: '#FACC15', c3: '#CA8A04', center: '#78350F', desc: 'おひさまの 光を あびると はなびらが 大きく ひらくよ。' },
+      { id: 3,  mode: 'add', course: 1, name: 'セイヨウタンポポ', sci: 'キク科｜春', lang: 'しんじつ・まごころ', shape: 'dandelion', c1: '#FEF08A', c2: '#FACC15', c3: '#CA8A04', center: '#EA580C', desc: '小さな 花が たくさん あつまって 1つの 花に みえるよ。' },
+      { id: 4,  mode: 'add', course: 1, name: 'シロツメクサ', sci: 'マメ科｜春〜夏', lang: 'やくそく・こううん', shape: 'clover',   c1: '#FFFFFF', c2: '#F1F5F9', c3: '#CBD5E1', center: '#F9A8D4', desc: 'ちょうちょのような 小さな 花が まるく あつまって さくよ。' },
+      { id: 5,  mode: 'add', course: 1, name: '菜の花（ナノハナ）', sci: 'アブラナ科｜春', lang: 'げんきいっぱい・ちいさなしあわせ', shape: 'cross4', c1: '#FEF9C3', c2: '#FDE047', c3: '#EAB308', center: '#65A30D', desc: '4まいの はなびらが じゅうじの かたちに ならぶ 植物だよ。' },
+
+      { id: 6,  mode: 'add', course: 2, name: 'オオヤマザクラ', sci: 'バラ科｜春', lang: 'ゆうび・やさしいこころ', shape: 'sakura',      c1: '#FFF1F2', c2: '#FDA4AF', c3: '#E11D48', center: '#BE123C', desc: '5まいの はなびらの さきに 小さな きれこみが あるよ。' },
+      { id: 7,  mode: 'add', course: 2, name: 'ウメ（こうばい）', sci: 'バラ科｜早春', lang: 'けだかさ・しのぶこころ', shape: 'plum',       c1: '#FCE7F3', c2: '#F472B6', c3: '#BE185D', center: '#FDE047', desc: 'はなびらの さきが まるく、あまい かおりが するよ。' },
+      { id: 8,  mode: 'add', course: 2, name: 'モモの花', sci: 'バラ科｜春', lang: 'きみへの ゆうき', shape: 'sakura',           c1: '#FCE7F3', c2: '#F9A8D4', c3: '#DB2777', center: '#9D174D', desc: 'はなびらの さきが 少し とがっていて、1か所から 2つ さくよ。' },
+      { id: 9,  mode: 'add', course: 2, name: 'コスモス（ももいろ）', sci: 'キク科｜秋', lang: 'すなお・ちょうわ', shape: 'cosmos', c1: '#FCE7F3', c2: '#F472B6', c3: '#DB2777', center: '#FACC15', desc: '8まいの はなびらの さきに ギザギザが ある 秋の花だよ。' },
+      { id: 10, mode: 'add', course: 2, name: 'チョコレートコスモス', sci: 'キク科｜秋', lang: 'おだやかな おもいで', shape: 'cosmos', c1: '#FDA4AF', c2: '#9F1239', c3: '#4C0519', center: '#F59E0B', desc: 'カカオのような あまい かおりが する ふしぎな コスモスだよ。' },
+
+      { id: 11, mode: 'add', course: 3, name: 'ヒマワリ', sci: 'キク科｜夏', lang: 'あこがれ・じょうねつ', shape: 'sunflower',       c1: '#FEF08A', c2: '#FACC15', c3: '#EA580C', center: '#451A03', desc: 'まんなかの 茶色い ところにも 小さな 花が ぎっしり つまっているよ。' },
+      { id: 12, mode: 'add', course: 3, name: 'ガーベラ（オレンジ）', sci: 'キク科｜春〜秋', lang: 'きぼう・まえむき', shape: 'daisy', c1: '#FFEDD5', c2: '#FB923C', c3: '#C2410C', center: '#431407', desc: 'まっすぐ ほそ長い はなびらが ほうしゃじょうに ひろがるよ。' },
+      { id: 13, mode: 'add', course: 3, name: 'マリーゴールド', sci: 'キク科｜夏〜秋', lang: 'かわらぬ ゆうじょう', shape: 'marigold', c1: '#FDE047', c2: '#F97316', c3: '#B45309', center: '#78350F', desc: 'なみうった はなびらが いくえにも 重なって ふっくら さくよ。' },
+      { id: 14, mode: 'add', course: 3, name: 'キンモクセイ', sci: 'モクセイ科｜秋', lang: 'しんじつの こころ', shape: 'cross4',    c1: '#FFEDD5', c2: '#F97316', c3: '#C2410C', center: '#FEF08A', desc: '小さな オレンジ色の 花が あつまって とおくまで いい かおりを とどけるよ。' },
+      { id: 15, mode: 'add', course: 3, name: 'ハイビスカス', sci: 'アオイ科｜夏', lang: 'あたらしい かがやき', shape: 'hibiscus',    c1: '#FECDD3', c2: '#EF4444', c3: '#991B1B', center: '#FDE047', desc: 'まんなかから 長い おしべと めしべの つつが のびているよ。' },
+
+      { id: 16, mode: 'add', course: 4, name: 'ダリア（べにいろ）', sci: 'キク科｜夏〜秋', lang: 'はなやか・きひん', shape: 'dahlia', c1: '#FFE4E6', c2: '#E11D48', c3: '#881337', center: '#FACC15', desc: 'ととのった はなびらが まんまるく 立体的に 重なりあうよ。' },
+      { id: 17, mode: 'add', course: 4, name: 'ボタン（百花の王）', sci: 'ボタン科｜春', lang: 'おおらかな こころ', shape: 'rose',   c1: '#FCE7F3', c2: '#EC4899', c3: '#831843', center: '#FDE047', desc: 'うすくて 大きな はなびらが 何まいも 重なる 豪華な 花だよ。' },
+      { id: 18, mode: 'add', course: 4, name: 'オニユリ', sci: 'ユリ科｜夏', lang: 'ようき・ほこりたかさ', shape: 'lily',              c1: '#FFEDD5', c2: '#F97316', c3: '#9A3412', center: '#451A03', desc: '6まいの はなびらが そりかえり、くろい はんてん模様が あるよ。' },
+      { id: 19, mode: 'add', course: 4, name: 'カトレア（ようらん）', sci: 'ラン科｜秋〜冬', lang: 'ゆうが・みりょく', shape: 'orchid', c1: '#F3E8FF', c2: '#C084FC', c3: '#6B21A8', center: '#FACC15', desc: 'フリルのような くちびる形の はなびらが とくちょうの ランだよ。' },
+      { id: 20, mode: 'add', course: 4, name: 'バラ（ロイヤルレッド）', sci: 'バラ科｜春〜秋', lang: 'じょうねつ・かがやき', shape: 'rose', c1: '#FECDD3', c2: '#DC2626', c3: '#7F1D1D', center: '#FDE047', desc: 'うずまきのように はなびらが 重なり、とげのある くきを もつよ。' },
+
+      { id: 21, mode: 'add', course: 5, name: 'ハス（蓮の花）', sci: 'ハス科｜夏', lang: 'きよらかな こころ', shape: 'lotus',         c1: '#FFFFFF', c2: '#F9A8D4', c3: '#BE185D', center: '#FACC15', desc: '水の中から のびて 朝に ひらき、まんなかに じょうろ形の 花たくが あるよ。' },
+      { id: 22, mode: 'add', course: 5, name: 'ストレリチア（極楽鳥花）', sci: 'バショウ科｜熱帯', shape: 'hibiscus', lang: 'かがやく みらい', c1: '#FEF08A', c2: '#F97316', c3: '#1D4ED8', center: '#FDE047', desc: '鳥の とさかのような あざやかな オレンジと 青の 花だよ。' },
+      { id: 23, mode: 'add', course: 5, name: 'シャクヤク', sci: 'ボタン科｜初夏', lang: 'はじらい・おもいやり', shape: 'dahlia',     c1: '#FFF1F2', c2: '#F472B6', c3: '#9D174D', center: '#FDE047', desc: 'つぼみは まるく、ひらくと ボールのように ふんわり 大きくなるよ。' },
+      { id: 24, mode: 'add', course: 5, name: 'カサブランカ（白ユリ）', sci: 'ユリ科｜夏', lang: 'じゅんすい・しゅくふく', shape: 'lily', c1: '#FFFFFF', c2: '#F8FAFC', c3: '#CBD5E1', center: '#D97706', desc: '大きな 6まいの 白い はなびらと 6本の おしべが はっきり 見えるよ。' },
+      { id: 25, mode: 'add', course: 5, name: 'サンライズローズ', sci: 'バラ科｜四季咲き', lang: 'きぼうの あさひ', shape: 'rose', c1: '#FEF9C3', c2: '#FB923C', c3: '#E11D48', center: '#FDE047', desc: '朝日のように 黄色から ピンクへと 色が かわる ふしぎな バラだよ。' },
+
+      // 26〜50：ひき算コース対応
+      { id: 26, mode: 'sub', course: 1, name: 'ネモフィラ', sci: 'ムラサキ科｜春', lang: 'どこでも せいこう', shape: 'nemophila',  c1: '#FFFFFF', c2: '#38BDF8', c3: '#0369A1', center: '#1E293B', desc: '空色の 5まいの はなびらの まんなかが 白く ぬけているよ。' },
+      { id: 27, mode: 'sub', course: 1, name: 'オオイヌノフグリ', sci: 'オオバコ科｜早春', lang: 'しんらい・きよらか', shape: 'cross4', c1: '#E0F2FE', c2: '#0284C7', c3: '#1E3A8A', center: '#FFFFFF', desc: '春の 畑や 道ばたで 4まいの 青い はなびらを ひらくよ。' },
+      { id: 28, mode: 'sub', course: 1, name: 'ワスレナグサ', sci: 'ムラサキ科｜春', lang: 'しんじつの ゆうじょう', shape: 'plum',      c1: '#E0F2FE', c2: '#60A5FA', c3: '#1D4ED8', center: '#FACC15', desc: '小さな 水色の はなびらの まんなかに 黄色い わっかが あるよ。' },
+      { id: 29, mode: 'sub', course: 1, name: 'スミレ（むらさき）', sci: 'スミレ科｜春', lang: 'けんきょ・ちいさなしあわせ', shape: 'violet', c1: '#EDE9FE', c2: '#8B5CF6', c3: '#4C1D95', center: '#FDE047', desc: 'うしろに 「きょ」という つつが あり、みつを ためているよ。' },
+      { id: 30, mode: 'sub', course: 1, name: 'カタクリ', sci: 'ユリ科｜春', lang: 'はつこい・しずかなほこり', shape: 'lily',             c1: '#F3E8FF', c2: '#C084FC', c3: '#7E22CE', center: '#4C1D95', desc: '下を むいて さき、はなびらが 大きく うしろへ そりかえるよ。' },
+
+      { id: 31, mode: 'sub', course: 2, name: 'アサガオ（あいいろ）', sci: 'ヒルガオ科｜夏', lang: 'かたい きずな', shape: 'morningglory', c1: '#FFFFFF', c2: '#2563EB', c3: '#1E3A8A', center: '#F8FAFC', desc: '5まいの はなびらが つながって ラッパの かたちに なっているよ。' },
+      { id: 32, mode: 'sub', course: 2, name: 'アサガオ（みずいろ）', sci: 'ヒルガオ科｜夏', lang: 'さわやかな やすらぎ', shape: 'morningglory', c1: '#FFFFFF', c2: '#06B6D4', c3: '#0E7490', center: '#FEF9C3', desc: '夏の 朝に さき、お昼ごろには しぼむ 1日だけの 花だよ。' },
+      { id: 33, mode: 'sub', course: 2, name: 'キキョウ', sci: 'キキョウ科｜夏〜秋', lang: 'せいじつ・かわらぬこころ', shape: 'bellflower', c1: '#EDE9FE', c2: '#6366F1', c3: '#312E81', center: '#FDE047', desc: 'つぼみは ふうせんのようで、ひらくと 5角形の 星がたに なるよ。' },
+      { id: 34, mode: 'sub', course: 2, name: 'ツユクサ', sci: 'ツユクサ科｜夏', lang: 'なつかしい かんけい', shape: 'violet',      c1: '#DBEAFE', c2: '#3B82F6', c3: '#1D4ED8', center: '#FACC15', desc: '上の 2まいの 青い はなびらが 耳のように 大きく 広がるよ。' },
+      { id: 35, mode: 'sub', course: 2, name: 'リンドウ', sci: 'リンドウ科｜秋', lang: 'せいぎ・しょうり', shape: 'bellflower',    c1: '#E0E7FF', c2: '#4F46E5', c3: '#1E1B4B', center: '#86EFAC', desc: 'おひさまが 出ている あいだだけ つりがね形の 花を ひらくよ。' },
+
+      { id: 36, mode: 'sub', course: 3, name: 'アジサイ（そらいろ）', sci: 'アジサイ科｜梅雨', lang: 'なかよし・しんぼうづよさ', shape: 'hydrangea', c1: '#E0F2FE', c2: '#38BDF8', c3: '#0369A1', center: '#FEF08A', desc: 'はなびらに 見える 部分は 「がく」が 大きく なったものだよ。' },
+      { id: 37, mode: 'sub', course: 3, name: 'アジサイ（むらさき）', sci: 'アジサイ科｜梅雨', lang: 'ふかい ゆうじょう', shape: 'hydrangea', c1: '#F3E8FF', c2: '#A855F7', c3: '#581C87', center: '#FDE047', desc: 'つちの せいぶんに よって 青や むらさきに 色が かわるよ。' },
+      { id: 38, mode: 'sub', course: 3, name: 'アヤメ', sci: 'アヤメ科｜初夏', lang: 'よい たより・きぼう', shape: 'iris',             c1: '#EDE9FE', c2: '#7C3AED', c3: '#4C1D95', center: '#FACC15', desc: 'はなびらの もとに あみめ模様が あるのが アヤメの しるしだよ。' },
+      { id: 39, mode: 'sub', course: 3, name: 'ハナショウブ', sci: 'アヤメ科｜初夏', lang: 'うれしい しらせ', shape: 'iris',       c1: '#F3E8FF', c2: '#9333EA', c3: '#581C87', center: '#FDE047', desc: 'はなびらの まんなかに 黄色い すじが 入るのが とくちょうだよ。' },
+      { id: 40, mode: 'sub', course: 3, name: 'ラベンダー', sci: 'シソ科｜夏', lang: 'やすらぎ・せいけつ', shape: 'clover',          c1: '#F3E8FF', c2: '#9333EA', c3: '#581C87', center: '#E9D5FF', desc: 'ほの さきに 小さな むらさき色の 花が たくさん つくよ。' },
+
+      { id: 41, mode: 'sub', course: 4, name: 'クレマチス（テッセン）', sci: 'キンポウゲ科｜初夏', lang: 'せいしんの うつくしさ', shape: 'clematis', c1: '#EEF2FF', c2: '#4F46E5', c3: '#1E1B4B', center: '#FEF08A', desc: '6〜8まいの 大きな がくへんが 放射状に ひらく つる植物だよ。' },
+      { id: 42, mode: 'sub', course: 4, name: 'アネモネ（あおむらさき）', sci: 'キンポウゲ科｜春', lang: 'しんじて まつ', shape: 'anemone', c1: '#E0E7FF', c2: '#4338CA', c3: '#1E1B4B', center: '#0F172A', desc: 'まんなかの 黒い おしべと あざやかな 花びらの コントラストが きれいだよ。' },
+      { id: 43, mode: 'sub', course: 4, name: 'スイレン（睡蓮）', sci: 'スイレン科｜夏', lang: 'きよらかな こころ', shape: 'lotus',    c1: '#E0F2FE', c2: '#60A5FA', c3: '#1E40AF', center: '#FACC15', desc: '水面に うかぶように さき、夕方になると 花を とじて ねむるよ。' },
+      { id: 44, mode: 'sub', course: 4, name: 'コチョウラン（むらさき）', sci: 'ラン科｜通年', lang: 'しあわせが とんでくる', shape: 'orchid', c1: '#FCE7F3', c2: '#C026D3', c3: '#701A75', center: '#FACC15', desc: 'ちょうちょが 羽を 広げたような かたちの 気品ある 花だよ。' },
+      { id: 45, mode: 'sub', course: 4, name: 'ブルーローズ', sci: 'バラ科｜園芸品種', lang: 'ゆめ かなう・きせき', shape: 'rose',     c1: '#E0F2FE', c2: '#3B82F6', c3: '#1E3A8A', center: '#FEF08A', desc: '「ゆめ かなう」という 花ことばを もつ とくべつな 青い バラだよ。' },
+
+      { id: 46, mode: 'sub', course: 5, name: 'ブルーポピー（ヒマラヤの青いケシ）', sci: 'ケシ科｜高山', lang: 'そらからの おくりもの', shape: 'anemone', c1: '#CFFAFE', c2: '#06B6D4', c3: '#155E75', center: '#FACC15', desc: '高い 山に さく「天上の 妖精」と よばれる すきとおる 青い花だよ。' },
+      { id: 47, mode: 'sub', course: 5, name: 'コチョウラン（しろ）', sci: 'ラン科｜通年', lang: 'じゅんすい・しゅくふく', shape: 'orchid', c1: '#FFFFFF', c2: '#F1F5F9', c3: '#94A3B8', center: '#EAB308', desc: 'まっしろな はなびらの まんなかに 黄色い もようが 光るよ。' },
+      { id: 48, mode: 'sub', course: 5, name: 'フクシア（貴婦人のイヤリング）', sci: 'アカバナ科｜初夏', lang: 'しんじる こころ', shape: 'bellflower', c1: '#FCE7F3', c2: '#DB2777', c3: '#4C1D95', center: '#FDE047', desc: 'つりがねのように ぶらさがって さく 2色づかいの おはなだよ。' },
+      { id: 49, mode: 'sub', course: 5, name: 'ルリマツリ', sci: 'イソマツ科｜夏〜秋', lang: 'いつも あかるく', shape: 'plum',      c1: '#E0F2FE', c2: '#0284C7', c3: '#0C4A6E', center: '#FFFFFF', desc: 'すずしげな 瑠璃（るり）色の 5まい花びらが あつまって さくよ。' },
+      { id: 50, mode: 'sub', course: 5, name: 'エメラルドロータス（伝説の蓮）', sci: 'ハス科｜特別種', lang: 'さいこうの かがやき', shape: 'lotus', c1: '#ECFDF5', c2: '#10B981', c3: '#065F46', center: '#FDE047', desc: '50しゅるい コンプリートの あかし！ 宝石のように かがやく 蓮の花だよ。' }
+    ];
+
+    let plantSvgUid = 0;
+
+    // タイトル横の初期アイコン用：植木鉢なしの「ふしぎなタネ」単体SVG
+    function renderSeedOnlySVG(sway = true) {
+      const uid = ++plantSvgUid;
+      const swayCls = sway ? 'animate-sway' : '';
+      return `
+        <svg viewBox="0 0 120 110" class="w-full h-full">
+          <defs>
+            <radialGradient id="seed-only-grad-${uid}" cx="36%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#FEF9C3" />
+              <stop offset="45%" stop-color="#FACC15" />
+              <stop offset="88%" stop-color="#CA8A04" />
+              <stop offset="100%" stop-color="#854D0E" />
+            </radialGradient>
+            <filter id="seed-only-sh-${uid}" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.20" />
+            </filter>
+          </defs>
+          <g class="${swayCls}" filter="url(#seed-only-sh-${uid})">
+            <path d="M 60 32 Q 64 18 76 19 C 72 28, 65 31, 60 32 Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M 60 33 Q 53 22 44 25 C 48 32, 55 33, 60 33 Z" fill="#86EFAC" stroke="#15803D" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M 60 88 C 36 84, 33 52, 60 30 C 87 52, 84 84, 60 88 Z"
+                  fill="url(#seed-only-grad-${uid})" stroke="#854D0E" stroke-width="2" stroke-linejoin="round" />
+            <path d="M 48 52 Q 60 58 72 52 M 46 66 Q 60 72 74 66" fill="none" stroke="#A16207" stroke-width="1.6" stroke-linecap="round" opacity="0.45" />
+            <ellipse cx="51" cy="52" rx="4.2" ry="10" transform="rotate(-14 51 52)" fill="#FFFFFF" opacity="0.65" />
+          </g>
+        </svg>
+      `;
+    }
+
+    // 育成用の植木鉢＋成長段階SVG（lv 0: タネ / lv 1: ふたば / lv 2: つぼみ）
+    function renderGardenPotSVG(lv = 0, sway = true) {
+      const uid = ++plantSvgUid;
+      const swayCls = sway ? 'animate-sway' : '';
+      let sproutHtml = '';
+
+      if (lv === 0) {
+        sproutHtml = `
+          <g class="${swayCls}">
+            <path d="M 60 66 C 48 64, 47 48, 60 37 C 73 48, 72 64, 60 66 Z" fill="#FACC15" stroke="#854D0E" stroke-width="1.8" />
+            <ellipse cx="56" cy="49" rx="2.4" ry="5.5" transform="rotate(-14 56 49)" fill="#FFFFFF" opacity="0.7" />
+          </g>
+        `;
+      } else if (lv === 1) {
+        sproutHtml = `
+          <g class="${swayCls}">
+            <path d="M 60 65 L 60 38" stroke="#15803D" stroke-width="4" stroke-linecap="round" />
+            <path d="M 60 44 C 44 30, 32 38, 38 48 C 44 55, 56 50, 60 44 Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.6" />
+            <path d="M 60 44 C 76 30, 88 38, 82 48 C 76 55, 64 50, 60 44 Z" fill="#22C55E" stroke="#15803D" stroke-width="1.6" />
+            <path d="M 41 44 Q 51 42 58 44 M 79 44 Q 69 42 62 44" stroke="#166534" stroke-width="1.1" fill="none" opacity="0.6" />
+          </g>
+        `;
+      } else {
+        sproutHtml = `
+          <g class="${swayCls}">
+            <path d="M 60 65 L 60 28" stroke="#15803D" stroke-width="4.2" stroke-linecap="round" />
+            <path d="M 60 52 C 42 40, 30 48, 36 58 C 43 64, 56 58, 60 52 Z" fill="#22C55E" stroke="#15803D" stroke-width="1.6" />
+            <path d="M 60 52 C 78 40, 90 48, 84 58 C 77 64, 64 58, 60 52 Z" fill="#16A34A" stroke="#15803D" stroke-width="1.6" />
+            <path d="M 60 34 C 46 30, 48 12, 60 8 C 72 12, 74 30, 60 34 Z" fill="#F472B6" stroke="#BE185D" stroke-width="1.8" />
+            <path d="M 52 34 C 48 24, 53 18, 60 26 C 67 18, 72 24, 68 34 Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.4" />
+          </g>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 120 112" class="w-full h-full">
+          <defs>
+            <linearGradient id="pot-grad-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FB923C" />
+              <stop offset="40%" stop-color="#EA580C" />
+              <stop offset="100%" stop-color="#9A3412" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="103" rx="32" ry="5" fill="rgba(15,23,42,0.14)" />
+          ${sproutHtml}
+          <ellipse cx="60" cy="66" rx="28" ry="6" fill="#5C3A21" />
+          <path d="M 33 66 L 87 66 L 81 99 C 80 102, 40 102, 39 99 Z" fill="url(#pot-grad-${uid})" stroke="#7C2D12" stroke-width="1.8" />
+          <rect x="29" y="61" width="62" height="9" rx="4.5" fill="url(#pot-grad-${uid})" stroke="#7C2D12" stroke-width="1.8" />
+        </svg>
+      `;
+    }
+
+    // 植木鉢・茎・葉なし！花冠（花びら・雄しべ・雌しべ）のみを立体的に大きく描くSVGレンダラー
+    function renderFlowerOnlySVG(flower, sway = false) {
+      const uid = ++plantSvgUid;
+      const swayCls = sway ? 'animate-sway' : '';
+      const f = flower;
+
+      function makeRadialPetals(count, rx, ry, dist, startDeg = -90, notch = false) {
+        let out = '';
+        for (let i = 0; i < count; i++) {
+          const deg = startDeg + (360 / count) * i;
+          const petalPath = notch
+            ? `M 0 0 C ${-rx} ${-dist * 0.4}, ${-rx * 1.18} ${-dist - ry * 0.85}, ${-rx * 0.26} ${-dist - ry} L 0 ${-dist - ry * 0.78} L ${rx * 0.26} ${-dist - ry} C ${rx * 1.18} ${-dist - ry * 0.85}, ${rx} ${-dist * 0.4}, 0 0 Z`
+            : `M 0 0 C ${-rx} ${-dist * 0.42}, ${-rx * 1.08} ${-dist - ry * 0.82}, 0 ${-dist - ry} C ${rx * 1.08} ${-dist - ry * 0.82}, ${rx} ${-dist * 0.42}, 0 0 Z`;
+          out += `
+            <g transform="translate(60,60) rotate(${deg.toFixed(1)})">
+              <path d="${petalPath}" fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.3" stroke-linejoin="round" />
+              <path d="M 0 ${-dist * 0.2} L 0 ${-dist - ry * 0.7}" stroke="${f.c3}" stroke-width="0.8" opacity="0.32" />
+            </g>
+          `;
+        }
+        return out;
+      }
+
+      function makeStamens(count = 8, radius = 14) {
+        let s = `<circle cx="60" cy="60" r="${(radius * 0.68).toFixed(1)}" fill="${f.center}" stroke="${f.c3}" stroke-width="1.1" />`;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count;
+          const x2 = (60 + Math.cos(a) * radius).toFixed(1);
+          const y2 = (60 + Math.sin(a) * radius).toFixed(1);
+          s += `
+            <line x1="60" y1="60" x2="${x2}" y2="${y2}" stroke="#FEF08A" stroke-width="1.25" />
+            <circle cx="${x2}" cy="${y2}" r="2.0" fill="#FDE047" stroke="#A16207" stroke-width="0.65" />
+          `;
+        }
+        return s;
+      }
+
+      let petalsHtml = '';
+      switch (f.shape) {
+        case 'tulip':
+          petalsHtml = `
+            <path d="M 60 102 C 26 96, 24 48, 42 20 C 49 34, 53 36, 60 18 C 67 36, 71 34, 78 20 C 96 48, 94 96, 60 102 Z"
+                  fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M 60 102 C 39 94, 39 48, 60 18 C 81 48, 81 94, 60 102 Z"
+                  fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.4" opacity="0.93" />
+            <path d="M 60 96 L 60 32 M 48 92 Q 46 62 50 38 M 72 92 Q 74 62 70 38" stroke="${f.c3}" stroke-width="1.0" fill="none" opacity="0.35" />
+          `;
+          break;
+        case 'sakura':
+          petalsHtml = makeRadialPetals(5, 18, 31, 12, -90, true) + makeStamens(10, 14);
+          break;
+        case 'plum':
+        case 'nemophila':
+          petalsHtml = makeRadialPetals(5, 19, 29, 12, -90, false) + makeStamens(8, 13);
+          break;
+        case 'cross4':
+          petalsHtml = makeRadialPetals(4, 21, 29, 11, -45, false) + makeStamens(6, 10);
+          break;
+        case 'cosmos':
+          petalsHtml = makeRadialPetals(8, 13, 34, 12, -90, true) + makeStamens(8, 11);
+          break;
+        case 'sunflower':
+        case 'daisy':
+          petalsHtml = makeRadialPetals(16, 7.8, 30, 17, -90, false) +
+            `<circle cx="60" cy="60" r="18" fill="${f.center}" stroke="#451A03" stroke-width="1.6" />
+             <circle cx="60" cy="60" r="13" fill="none" stroke="#FACC15" stroke-width="1.4" stroke-dasharray="2.2 2.8" />`;
+          break;
+        case 'dandelion':
+        case 'marigold':
+          petalsHtml = makeRadialPetals(18, 8, 28, 15, -90, true) +
+            makeRadialPetals(12, 6.8, 20, 8, -75, true) +
+            `<circle cx="60" cy="60" r="9" fill="${f.center}" />`;
+          break;
+        case 'dahlia':
+        case 'lotus':
+          petalsHtml = makeRadialPetals(12, 12, 32, 13, -90, false) +
+            makeRadialPetals(10, 10, 24, 9, -72, false) +
+            makeRadialPetals(6, 8, 17, 5, -90, false) +
+            makeStamens(8, 9.5);
+          break;
+        case 'rose':
+          petalsHtml = makeRadialPetals(7, 19, 28, 14, -90, false) +
+            makeRadialPetals(5, 15, 21, 9, -54, false) +
+            `<path d="M 60 47 C 70 47, 74 60, 62 67 C 51 72, 45 61, 54 52 C 60 47, 68 53, 61 61" fill="none" stroke="${f.c3}" stroke-width="2.1" stroke-linecap="round" />`;
+          break;
+        case 'lily':
+        case 'clematis':
+          petalsHtml = makeRadialPetals(6, 14, 36, 11, -90, false) + makeStamens(6, 17);
+          break;
+        case 'hibiscus':
+        case 'anemone':
+          petalsHtml = makeRadialPetals(5, 22, 29, 11, -90, false) +
+            `<circle cx="60" cy="60" r="10.5" fill="${f.c3}" />` + makeStamens(10, 15);
+          break;
+        case 'morningglory':
+          petalsHtml = `
+            <circle cx="60" cy="60" r="42" fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.8" />
+            <polygon points="60,22 70,52 100,52 75,70 85,98 60,80 35,98 45,70 20,52 50,52" fill="#FFFFFF" opacity="0.84" />
+            <circle cx="60" cy="60" r="9" fill="${f.center}" stroke="${f.c3}" stroke-width="1.2" />
+          `;
+          break;
+        case 'hydrangea':
+        case 'clover': {
+          const offsets = [[-18, -15], [18, -15], [-21, 8], [21, 8], [0, 20], [0, -24], [0, 0]];
+          petalsHtml = offsets.map(([dx, dy]) => `
+            <g transform="translate(${60 + dx}, ${60 + dy})">
+              <ellipse cx="-7.5" cy="0" rx="8" ry="5.5" fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.0" />
+              <ellipse cx="7.5" cy="0" rx="8" ry="5.5" fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.0" />
+              <ellipse cx="0" cy="-7.5" rx="5.5" ry="8" fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.0" />
+              <ellipse cx="0" cy="7.5" rx="5.5" ry="8" fill="url(#fl-grad-${uid})" stroke="${f.c3}" stroke-width="1.0" />
+              <circle cx="0" cy="0" r="2.8" fill="${f.center}" />
+            </g>
+          `).join('');
+          break;
+        }
+        case 'orchid':
+        case 'iris':
+        case 'violet':
+          petalsHtml = makeRadialPetals(3, 18, 30, 11, -90, false) +
+            makeRadialPetals(2, 20, 25, 12, 45, false) +
+            `<ellipse cx="60" cy="74" rx="14" ry="16" fill="${f.c2}" stroke="${f.c3}" stroke-width="1.6" />
+             <ellipse cx="60" cy="70" rx="7.5" ry="9" fill="${f.center}" />`;
+          break;
+        default:
+          petalsHtml = makeRadialPetals(5, 16, 32, 12, -90, false) + makeStamens(5, 13);
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full">
+          <defs>
+            <radialGradient id="fl-grad-${uid}" cx="42%" cy="35%" r="68%">
+              <stop offset="0%" stop-color="${f.c1}" />
+              <stop offset="56%" stop-color="${f.c2}" />
+              <stop offset="100%" stop-color="${f.c3}" />
+            </radialGradient>
+            <filter id="fl-sh-${uid}" x="-18%" y="-18%" width="136%" height="136%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.22" />
+            </filter>
+          </defs>
+          <g class="${swayCls}" filter="url(#fl-sh-${uid})">
+            ${petalsHtml}
+          </g>
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       4. セーブデータ管理（じどうほぞん・コース進捗・タネ経験値・50種図鑑）
+       ========================================================================== */
+    const STORAGE_KEY = 'tashizan_hikizan_botanical_v6';
+    const EXP_PER_BLOOM = 10;
+    const QUESTIONS_PER_COURSE_LV = 3;
+
+    let saveData = {
+      selectedMode: 'add',
+      progress: {
+        add: { 1: 0, 2: 0, 3: 0, 4: 0 },
+        sub: { 1: 0, 2: 0, 3: 0, 4: 0 },
+        mix: 0
+      },
+      seedExp: 0,
+      unlockedFlowerIds: [],
+      bloomCounts: {},
+      featuredFlowerId: null
+    };
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.progress) {
+            saveData.selectedMode = parsed.selectedMode === 'sub' ? 'sub' : 'add';
+            [1, 2, 3, 4].forEach(n => {
+              saveData.progress.add[n] = Math.max(0, parseInt(parsed.progress.add?.[n], 10) || 0);
+              saveData.progress.sub[n] = Math.max(0, parseInt(parsed.progress.sub?.[n], 10) || 0);
+            });
+            saveData.progress.mix = Math.max(0, parseInt(parsed.progress.mix, 10) || 0);
+            saveData.seedExp = Math.max(0, parseInt(parsed.seedExp, 10) || 0);
+            saveData.unlockedFlowerIds = Array.isArray(parsed.unlockedFlowerIds)
+              ? parsed.unlockedFlowerIds.filter(id => FLOWER_SPECIES.some(f => f.id === id))
+              : [];
+            saveData.bloomCounts = parsed.bloomCounts || {};
+            saveData.featuredFlowerId = saveData.unlockedFlowerIds.includes(parsed.featuredFlowerId)
+              ? parsed.featuredFlowerId
+              : null;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistSaveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        const ind = document.getElementById('autosave-indicator');
+        if (ind) {
+          ind.innerHTML = '<i class="fa-solid fa-check mr-1"></i>ほぞん しました';
+          setTimeout(() => {
+            if (ind) ind.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>じどうほぞん ずみ';
+          }, 1200);
+        }
+      } catch (e) {}
+    }
+
+    function getCourseStats(modeId, courseNum) {
+      if (modeId === 'mix') {
+        const solved = saveData.progress.mix || 0;
+        const lv = Math.floor(solved / QUESTIONS_PER_COURSE_LV);
+        const rem = QUESTIONS_PER_COURSE_LV - (solved % QUESTIONS_PER_COURSE_LV);
+        return { solved, lv, rem, unlocked: true };
+      }
+      const solved = saveData.progress[modeId]?.[courseNum] || 0;
+      const lv = Math.floor(solved / QUESTIONS_PER_COURSE_LV);
+      const rem = QUESTIONS_PER_COURSE_LV - (solved % QUESTIONS_PER_COURSE_LV);
+      const prevLv = courseNum === 1 ? 1 : Math.floor((saveData.progress[modeId]?.[courseNum - 1] || 0) / QUESTIONS_PER_COURSE_LV);
+      return { solved, lv, rem, unlocked: prevLv >= 1 };
+    }
+
+    function getSeedGrowthInfo(exp) {
+      const cycle = Math.floor(exp / EXP_PER_BLOOM);
+      const step = exp % EXP_PER_BLOOM;
+      const remain = EXP_PER_BLOOM - step;
+      if (step <= 3) {
+        return {
+          cycle, step, remain, lv: 0,
+          name: 'ふしぎな タネ',
+          desc: 'もんだいを といて みずを あげると めが でるよ！'
+        };
+      }
+      if (step <= 6) {
+        return {
+          cycle, step, remain, lv: 1,
+          name: 'げんきな ふたば',
+          desc: 'かわいい ふたばが でたね！ もうすぐ つぼみになるよ。'
+        };
+      }
+      return {
+        cycle, step, remain, lv: 2,
+        name: 'ふっくら つぼみ',
+        desc: 'つぼみが ふくらんだ！ あと すこしで おはなが さくよ！'
+      };
+    }
+
+    function pickFlowerToBloom(modeId, courseNum) {
+      const targetMode = modeId === 'mix' ? (Math.random() < 0.5 ? 'add' : 'sub') : modeId;
+      const targetCourse = modeId === 'mix' ? 5 : courseNum;
+
+      const coursePool = FLOWER_SPECIES.filter(f => f.mode === targetMode && f.course === targetCourse);
+      const unownedInCourse = coursePool.filter(f => !saveData.unlockedFlowerIds.includes(f.id));
+      if (unownedInCourse.length > 0) {
+        return unownedInCourse[Math.floor(Math.random() * unownedInCourse.length)];
+      }
+      const allUnowned = FLOWER_SPECIES.filter(f => !saveData.unlockedFlowerIds.includes(f.id));
+      if (allUnowned.length > 0) {
+        return allUnowned[Math.floor(Math.random() * allUnowned.length)];
+      }
+      return coursePool[Math.floor(Math.random() * coursePool.length)] || FLOWER_SPECIES[0];
+    }
+
+    function recordSolvedQuestion(modeId, courseNum, bonusExp = 0) {
+      if (modeId === 'mix') {
+        saveData.progress.mix = (saveData.progress.mix || 0) + 1;
+      } else {
+        saveData.progress[modeId][courseNum] = (saveData.progress[modeId][courseNum] || 0) + 1;
+      }
+
+      const prevCycle = Math.floor(saveData.seedExp / EXP_PER_BLOOM);
+      saveData.seedExp += (1 + bonusExp);
+      const nextCycle = Math.floor(saveData.seedExp / EXP_PER_BLOOM);
+
+      let bloomedFlower = null;
+      let isNewFlower = false;
+
+      if (nextCycle > prevCycle) {
+        bloomedFlower = pickFlowerToBloom(modeId, courseNum);
+        if (!saveData.unlockedFlowerIds.includes(bloomedFlower.id)) {
+          saveData.unlockedFlowerIds.push(bloomedFlower.id);
+          isNewFlower = true;
+        }
+        saveData.bloomCounts[bloomedFlower.id] = (saveData.bloomCounts[bloomedFlower.id] || 0) + 1;
+      }
+
+      persistSaveData();
+      return { bloomedFlower, isNewFlower };
+    }
+
+    function showResetConfirm() {
+      document.getElementById('reset-trigger-btn').classList.add('hidden');
+      document.getElementById('reset-confirm-box').classList.remove('hidden');
+    }
+
+    function hideResetConfirm() {
+      document.getElementById('reset-trigger-btn').classList.remove('hidden');
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+    }
+
+    function resetAllSaveData() {
+      saveData = {
+        selectedMode: 'add',
+        progress: {
+          add: { 1: 0, 2: 0, 3: 0, 4: 0 },
+          sub: { 1: 0, 2: 0, 3: 0, 4: 0 },
+          mix: 0
+        },
+        seedExp: 0,
+        unlockedFlowerIds: [],
+        bloomCounts: {},
+        featuredFlowerId: null
+      };
+      persistSaveData();
+      hideResetConfirm();
+      SoundFX.click();
+      renderHomeScreen();
+    }
+
+    /* ==========================================================================
+       5. ホーム画面レンダリング
+       ========================================================================== */
+    function selectMode(modeId) {
+      SoundFX.click();
+      saveData.selectedMode = modeId;
+      persistSaveData();
+      renderHomeScreen();
+    }
+
+    function renderHomeScreen() {
+      const featured = saveData.featuredFlowerId
+        ? FLOWER_SPECIES.find(f => f.id === saveData.featuredFlowerId)
+        : null;
+      const titleIconBox = document.getElementById('home-title-icon');
+      const featuredLabel = document.getElementById('home-featured-label');
+
+      if (featured) {
+        titleIconBox.innerHTML = renderFlowerOnlySVG(featured, true);
+        featuredLabel.textContent = `かざり中：${featured.name}`;
+      } else {
+        titleIconBox.innerHTML = renderSeedOnlySVG(true);
+        featuredLabel.textContent = saveData.unlockedFlowerIds.length > 0
+          ? 'ひだりの タネをタップで おはなを かざれるよ'
+          : 'おはなが さいたら タップで かざれるよ';
+      }
+
+      const seedInfo = getSeedGrowthInfo(saveData.seedExp);
+      document.getElementById('home-seed-pot-visual').innerHTML = renderGardenPotSVG(seedInfo.lv, true);
+      document.getElementById('home-seed-stage-name').textContent = `${seedInfo.name}（Lv.${seedInfo.lv}）`;
+      document.getElementById('home-seed-stage-desc').textContent = seedInfo.desc;
+      document.getElementById('home-seed-remain-text').textContent = `あと ${seedInfo.remain} もん！`;
+      document.getElementById('home-seed-bar').style.width = `${(seedInfo.step / EXP_PER_BLOOM) * 100}%`;
+
+      document.getElementById('home-zukan-count').textContent = saveData.unlockedFlowerIds.length;
+
+      const addTotalLv = [1, 2, 3, 4].reduce((acc, n) => acc + getCourseStats('add', n).lv, 0);
+      const subTotalLv = [1, 2, 3, 4].reduce((acc, n) => acc + getCourseStats('sub', n).lv, 0);
+      document.getElementById('mode-add-badge').textContent = `Lv.${addTotalLv}`;
+      document.getElementById('mode-sub-badge').textContent = `Lv.${subTotalLv}`;
+
+      const addTab = document.getElementById('mode-tab-add');
+      const subTab = document.getElementById('mode-tab-sub');
+      if (saveData.selectedMode === 'add') {
+        addTab.className = 'py-2.5 px-4 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 transition btn-3d bg-gradient-to-r from-orange-500 to-amber-500 text-white';
+        subTab.className = 'py-2.5 px-4 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 transition bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200';
+      } else {
+        addTab.className = 'py-2.5 px-4 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 transition bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200';
+        subTab.className = 'py-2.5 px-4 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 transition btn-3d bg-gradient-to-r from-sky-500 to-blue-600 text-white';
+      }
+
+      const modeObj = MODES[saveData.selectedMode];
+      const container = document.getElementById('course-list-container');
+      container.innerHTML = modeObj.courses.map(course => {
+        const st = getCourseStats(modeObj.id, course.num);
+        const barPct = ((QUESTIONS_PER_COURSE_LV - st.rem) / QUESTIONS_PER_COURSE_LV) * 100;
+
+        if (!st.unlocked) {
+          return `
+            <button type="button" disabled
+              class="course-card w-full text-left bg-slate-100/90 rounded-[22px] border-2 border-slate-200 overflow-hidden flex items-stretch min-h-[92px] opacity-75 cursor-not-allowed">
+              <div class="w-24 shrink-0 bg-slate-300 flex flex-col items-center justify-center text-white px-2">
+                <span class="text-[11px] font-extrabold opacity-90">コース</span>
+                <span class="text-3xl font-extrabold leading-none">${course.num}</span>
+              </div>
+              <div class="flex-1 px-4 py-2.5 flex flex-col justify-center min-w-0">
+                <div class="text-base font-extrabold text-slate-500 truncate">${course.title}</div>
+                <div class="text-xs font-bold text-slate-400 mt-0.5 flex items-center gap-1">
+                  <i class="fa-solid fa-lock"></i>
+                  <span>コース${course.num - 1} を Lv.1 にすると かいほう！</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }
+
+        return `
+          <button type="button" onclick="openQuestionCountModal('${modeObj.id}', ${course.num})"
+            style="border-bottom: 5px solid ${course.borderBottomColor};"
+            class="course-card w-full text-left bg-white rounded-[22px] border-t border-x border-slate-200/80 overflow-hidden flex items-stretch min-h-[92px]">
+            <div style="background: ${course.bandGradient};"
+              class="course-band-gloss w-24 shrink-0 flex flex-col items-center justify-center text-white px-2">
+              <span class="text-[11px] font-extrabold opacity-95 leading-none mb-0.5">コース</span>
+              <span class="text-3xl font-extrabold leading-none">${course.num}</span>
+            </div>
+
+            <div class="flex-1 px-4 py-2.5 flex flex-col justify-center min-w-0">
+              <div class="text-lg font-extrabold text-slate-800 leading-snug truncate">
+                ${course.title}
+              </div>
+              <div class="text-xs font-bold text-slate-500 mt-0.5 truncate">
+                ${course.example}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pr-4 pl-2 shrink-0">
+              <div class="w-28 text-center">
+                <div class="flex items-baseline justify-center gap-0.5 leading-none mb-1">
+                  <span class="text-xs font-extrabold ${course.textAccent}">Lv.</span>
+                  <span class="text-2xl font-extrabold ${course.textAccent}">${st.lv}</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
+                  <div class="h-full rounded-full ${course.barColor} transition-all duration-300" style="width: ${barPct}%;"></div>
+                </div>
+                <div class="text-[10px] font-extrabold text-slate-600 leading-tight">
+                  あと <span class="text-amber-600">${st.rem}</span> 問で<br>レベルアップ
+                </div>
+              </div>
+
+              <div class="w-9 h-9 rounded-full ${course.arrowBg} text-white flex items-center justify-center shadow-[0_3px_0_rgba(15,23,42,0.20)] shrink-0">
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const sStats = getCourseStats('mix', 5);
+      document.getElementById('scourse-lv-text').textContent = `Lv.${sStats.lv}`;
+
+      scheduleFitScreen();
+    }
+
+    /* ==========================================================================
+       6. 問題ジェネレーター（全コース連続重複防止・コース4筆算ステップ・Sコース文章題）
+       ========================================================================== */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildAddHissanSteps(a, b) {
+      const aTens = Math.floor(a / 10);
+      const aOnes = a % 10;
+      const bTens = Math.floor(b / 10);
+      const bOnes = b % 10;
+      const onesSum = aOnes + bOnes;
+      const carry = onesSum >= 10 ? 1 : 0;
+      const ansOnes = onesSum % 10;
+      const ansTens = aTens + bTens + carry;
+
+      const steps = [
+        {
+          id: 'ansOnes',
+          label: '1. 一のくらいを たす',
+          guide: `一のくらいの ${aOnes} ＋ ${bOnes} は いくつかな？ 一のくらいに いれよう！`,
+          expected: ansOnes
+        }
+      ];
+
+      if (carry === 1) {
+        steps.push({
+          id: 'carry',
+          label: '2. くり上がりの 1',
+          guide: `10の まとまりが できたね！ 十のくらいの 上に くり上がりの 1 を いれよう！`,
+          expected: 1
+        });
+      }
+
+      steps.push({
+        id: 'ansTens',
+        label: `${carry === 1 ? '3' : '2'}. 十のくらいを たす`,
+        guide: carry === 1
+          ? (bTens > 0
+              ? `十のくらいは くり上がりの 1 と ${aTens} と ${bTens} を あわせて いくつかな？`
+              : `十のくらいは くり上がりの 1 と ${aTens} を あわせて いくつかな？`)
+          : (bTens > 0
+              ? `十のくらいの ${aTens} ＋ ${bTens} は いくつかな？`
+              : `十のくらいの ${aTens} を そのまま おろそう！`),
+        expected: ansTens
+      });
+
+      return {
+        op: '＋', a, b, answer: a + b,
+        aTens, aOnes, bTens, bOnes,
+        carry, ansOnes, ansTens,
+        steps
+      };
+    }
+
+    function buildSubHissanSteps(a, b) {
+      const aTens = Math.floor(a / 10);
+      const aOnes = a % 10;
+      const bTens = Math.floor(b / 10);
+      const bOnes = b % 10;
+      const borrow = aOnes < bOnes;
+
+      if (!borrow) {
+        const ansOnes = aOnes - bOnes;
+        const ansTens = aTens - bTens;
+        return {
+          op: '−', a, b, answer: a - b,
+          aTens, aOnes, bTens, bOnes,
+          borrow: false,
+          ansOnes, ansTens,
+          steps: [
+            {
+              id: 'ansOnes',
+              label: '1. 一のくらいを ひく',
+              guide: `一のくらいの ${aOnes} − ${bOnes} は いくつかな？`,
+              expected: ansOnes
+            },
+            {
+              id: 'ansTens',
+              label: '2. 十のくらいを ひく',
+              guide: bTens > 0
+                ? `十のくらいの ${aTens} − ${bTens} は いくつかな？`
+                : `十のくらいの ${aTens} を そのまま おろそう！`,
+              expected: ansTens
+            }
+          ]
+        };
+      }
+
+      // 繰り下がりあり：十の位と一の位に斜線を引き、上に「10＋一の位」を入れる減加法手順
+      const borrowedTens = aTens - 1;
+      const combinedOnes = 10 + aOnes;
+      const ansOnes = combinedOnes - bOnes;
+      const ansTens = borrowedTens - bTens;
+      const tenRem = 10 - bOnes;
+
+      return {
+        op: '−', a, b, answer: a - b,
+        aTens, aOnes, bTens, bOnes,
+        borrow: true,
+        borrowedTens, combinedOnes, ansOnes, ansTens,
+        steps: [
+          {
+            id: 'borrowTens',
+            label: '1. 十のくらいから 1 かりる',
+            guide: `${aOnes} から ${bOnes} は ひけないね。十のくらいの ${aTens} から 1 かりると、十のくらいは いくつに なるかな？`,
+            expected: borrowedTens
+          },
+          {
+            id: 'borrowOnes',
+            label: '2. かりた 10 と あわせる',
+            guide: `かりてきた 10 と 一のくらいの ${aOnes} を あわせると いくつに なるかな？`,
+            expected: combinedOnes
+          },
+          {
+            id: 'ansOnes',
+            label: '3. 一のくらいを ひく',
+            guide: `${combinedOnes} − ${bOnes} を けいさんしよう！（10 から ${bOnes} を ひいて、のこりの ${tenRem} と ${aOnes} を あわせると いくつかな？）`,
+            expected: ansOnes
+          },
+          {
+            id: 'ansTens',
+            label: '4. 十のくらいを ひく',
+            guide: bTens > 0
+              ? `十のくらいは ${borrowedTens} − ${bTens} で いくつかな？`
+              : `十のくらいに のこった ${borrowedTens} を おろそう！`,
+            expected: ansTens
+          }
+        ]
+      };
+    }
+
+    function generateRawQuestion(modeId, courseNum) {
+      if (modeId === 'mix') {
+        const isAdd = Math.random() < 0.5;
+        const subCourse = randPick([1, 2, 3, 4]);
+        let a, b, op, answer, needsScratchpad = false;
+
+        if (isAdd) {
+          op = '＋';
+          if (subCourse === 1) {
+            a = randInt(2, 6); b = randInt(1, 10 - a);
+          } else if (subCourse === 2) {
+            a = randInt(6, 9); b = randInt(11 - a, 9);
+          } else if (subCourse === 3) {
+            a = randInt(11, 18); b = randInt(2, 8);
+            needsScratchpad = true;
+          } else {
+            a = randInt(15, 48);
+            b = Math.random() < 0.5 ? randInt(4, 9) : randInt(12, 36);
+            needsScratchpad = true;
+          }
+          answer = a + b;
+        } else {
+          op = '−';
+          if (subCourse === 1) {
+            a = randInt(4, 9); b = randInt(1, a - 1);
+          } else if (subCourse === 2) {
+            a = randInt(13, 19); b = randInt(1, (a % 10) - 1);
+          } else if (subCourse === 3) {
+            a = randInt(11, 18); b = randInt((a % 10) + 1, 9);
+            needsScratchpad = true;
+          } else {
+            a = randInt(21, 56);
+            b = Math.random() < 0.5 ? randInt(4, 9) : randInt(12, a - 5);
+            needsScratchpad = true;
+          }
+          answer = a - b;
+        }
+
+        // 助数詞（ひき・ぴき・びき / ほん・ぽん・ぼん）を数字に応じて正確に表記
+        const formatHiki = (n) => {
+          const ones = n % 10;
+          if (ones === 1 || ones === 6 || ones === 8 || ones === 0) return `${n}ぴき`;
+          if (ones === 3) return `${n}びき`;
+          return `${n}ひき`;
+        };
+        const formatHon = (n) => {
+          const ones = n % 10;
+          if (ones === 1 || ones === 6 || ones === 8 || ones === 0) return `${n}ぽん`;
+          if (ones === 3) return `${n}ぼん`;
+          return `${n}ほん`;
+        };
+
+        const addTemplates = [
+          { unit: 'こ', formatAns: (n) => `${n}こ`, text: `かごに りんごが ${a}こ はいっています。そこへ ${b}こ いれると、りんごは ぜんぶで 何こに なりますか。` },
+          { unit: 'まい', formatAns: (n) => `${n}まい`, text: `おりがみを ${a}まい もっています。友だちから ${b}まい もらうと、ぜんぶで 何まいに なりますか。` },
+          { unit: 'ひき', formatAns: formatHiki, text: `いけに 金ぎょが ${formatHiki(a)} およいでいます。あとから ${formatHiki(b)} ふえると、ぜんぶで 何びきに なりますか。` },
+          { unit: 'ほん', formatAns: formatHon, text: `えんぴつが ${formatHon(a)} あります。あたらしく ${formatHon(b)} かうと、えんぴつは ぜんぶで 何ぼんに なりますか。` },
+          { unit: 'にん', formatAns: (n) => `${n}にん`, text: `こうえんで 子どもが ${a}にん あそんでいます。そこへ ${b}にん やってくると、ぜんぶで 何にんに なりますか。` }
+        ];
+        const subTemplates = [
+          { unit: 'こ', formatAns: (n) => `${n}こ`, text: `おさらの うえに みかんが ${a}こ ありました。そのうち ${b}こ たべると、のこりは 何こですか。` },
+          { unit: 'まい', formatAns: (n) => `${n}まい`, text: `シールを ${a}まい もっていました。妹に ${b}まい あげると、のこりは 何まいですか。` },
+          { unit: 'ひき', formatAns: formatHiki, text: `くさむらに バッタが ${formatHiki(a)} いました。そのうち ${formatHiki(b)} とんでいくと、のこりは 何びきですか。` },
+          { unit: 'だい', formatAns: (n) => `${n}だい`, text: `ちゅうしゃじょうに くるまが ${a}だい とまっています。${b}だい でていくと、のこりは 何だいですか。` },
+          { unit: 'さつ', formatAns: (n) => `${n}さつ`, text: `ほんを ${a}さつ もっています。きのうまでに ${b}さつ よむと、まだ よんでいない ほんは 何さつですか。` }
+        ];
+
+        const tpl = randPick(isAdd ? addTemplates : subTemplates);
+        return {
+          type: 'word',
+          key: `word_${op}_${a}_${b}_${tpl.unit}`,
+          op, a, b, answer,
+          unit: tpl.unit,
+          answerWithUnit: tpl.formatAns(answer),
+          text: tpl.text,
+          needsScratchpad
+        };
+      }
+
+      if (modeId === 'add') {
+        if (courseNum === 1) {
+          const a = randInt(1, 8);
+          const b = randInt(1, 10 - a);
+          return { type: 'normal', key: `add_1_${a}_${b}`, op: '＋', a, b, answer: a + b, level: 1 };
+        }
+        if (courseNum === 2) {
+          const a = randInt(2, 9);
+          const minB = Math.max(2, 11 - a);
+          const b = randInt(minB, 9);
+          return { type: 'normal', key: `add_2_${a}_${b}`, op: '＋', a, b, answer: a + b, level: 2 };
+        }
+        if (courseNum === 3) {
+          const a = randInt(11, 18);
+          const b = randInt(2, 9);
+          return { type: 'normal', key: `add_3_${a}_${b}`, op: '＋', a, b, answer: a + b, level: 3 };
+        }
+        const a = randInt(14, 58);
+        const b = Math.random() < 0.45 ? randInt(4, 9) : randInt(12, 39);
+        return {
+          type: 'hissan',
+          key: `add_4_${a}_${b}`,
+          hissan: buildAddHissanSteps(a, b)
+        };
+      }
+
+      // ひき算
+      if (courseNum === 1) {
+        const a = randInt(3, 9);
+        const b = randInt(1, a - 1);
+        return { type: 'normal', key: `sub_1_${a}_${b}`, op: '−', a, b, answer: a - b, level: 1 };
+      }
+      if (courseNum === 2) {
+        const a = randInt(12, 19);
+        const aOnes = a % 10;
+        const b = randInt(1, Math.max(1, aOnes - 1));
+        return { type: 'normal', key: `sub_2_${a}_${b}`, op: '−', a, b, answer: a - b, level: 2 };
+      }
+      if (courseNum === 3) {
+        const a = randInt(11, 18);
+        const aOnes = a % 10;
+        const b = randInt(aOnes + 1, 9);
+        return { type: 'normal', key: `sub_3_${a}_${b}`, op: '−', a, b, answer: a - b, level: 3 };
+      }
+      const a = randInt(21, 65);
+      const b = Math.random() < 0.45 ? randInt(4, 9) : randInt(12, a - 4);
+      return {
+        type: 'hissan',
+        key: `sub_4_${a}_${b}`,
+        hissan: buildSubHissanSteps(a, b)
+      };
+    }
+
+    function generateUniqueQuestion(modeId, courseNum) {
+      let candidate = null;
+      for (let attempt = 0; attempt < 25; attempt++) {
+        candidate = generateRawQuestion(modeId, courseNum);
+        if (!session.recentQuestionKeys.includes(candidate.key)) {
+          break;
+        }
+      }
+      session.recentQuestionKeys.push(candidate.key);
+      if (session.recentQuestionKeys.length > 6) {
+        session.recentQuestionKeys.shift();
+      }
+      return candidate;
+    }
+
+    /* ==========================================================================
+       7. 視覚ブロックヒント描画（コース1〜3用・大きな区切りマス＆平面丸＆ひき算点線斜線）
+       ========================================================================== */
+    function renderTenFrameGrid(totalSlots, coloredSlots, colorHex, rimHex, dashedCrossCount = 0) {
+      let cells = '';
+      for (let i = 0; i < totalSlots; i++) {
+        const isFilled = i < coloredSlots;
+        const isDashedCross = dashedCrossCount > 0 && i >= (coloredSlots - dashedCrossCount) && i < coloredSlots;
+
+        let inner = '';
+        if (isDashedCross) {
+          inner = `
+            <div class="w-6 h-6 rounded-full border-2 border-dashed border-rose-500 bg-rose-50 flex items-center justify-center">
+              <span class="block w-5 h-[2.5px] bg-rose-500 -rotate-45 rounded-full"></span>
+            </div>
+          `;
+        } else if (isFilled) {
+          inner = `
+            <div class="w-6 h-6 rounded-full"
+                 style="background:${colorHex}; border: 2px solid ${rimHex};">
+            </div>
+          `;
+        }
+
+        cells += `
+          <div class="w-8 h-8 border border-slate-200 bg-white flex items-center justify-center shrink-0">
+            ${inner}
+          </div>
+        `;
+      }
+      return `<div class="grid grid-cols-5 border-2 border-slate-300 rounded-xl overflow-hidden bg-white">${cells}</div>`;
+    }
+
+    function renderHintForQuestion(q) {
+      const textBox = document.getElementById('hint-text-box');
+      const diagBox = document.getElementById('hint-diagram-box');
+      const showAnswer = q.level === 1;
+
+      if (q.op === '＋') {
+        if (q.a + q.b > 10 && q.a <= 10 && q.b <= 10) {
+          const big = Math.max(q.a, q.b);
+          const small = Math.min(q.a, q.b);
+          const needForTen = 10 - big;
+          const restSmall = small - needForTen;
+          const rightIsBig = q.b >= q.a;
+
+          textBox.textContent = showAnswer
+            ? `${big} に あと ${needForTen} で 10！ ${small} を ${needForTen} と ${restSmall} に わけると、10 と ${restSmall} で ${q.answer} だよ。`
+            : `大きいほうの ${big} に あと ${needForTen} を たすと 10！ ${small} を ${needForTen} と いくつに わけるかな？`;
+
+          function buildSplitFrame(orangeCount, greenCount, footerText, highlightBorder) {
+            let cells = '';
+            for (let i = 0; i < 10; i++) {
+              let inner = '';
+              if (i < orangeCount) {
+                inner = `<div class="w-6 h-6 rounded-full" style="background:#FB923C; border:2px solid #C2410C;"></div>`;
+              } else if (i < orangeCount + greenCount) {
+                inner = `<div class="w-6 h-6 rounded-full" style="background:#22C55E; border:2px solid #15803D;"></div>`;
+              }
+              cells += `<div class="w-8 h-8 border border-slate-200 bg-white flex items-center justify-center">${inner}</div>`;
+            }
+            const borderCls = highlightBorder ? 'border-2 border-orange-400' : 'border-2 border-emerald-400';
+            const labelCls = highlightBorder ? 'text-orange-700' : 'text-emerald-700';
+            return `
+              <div class="flex flex-col items-center">
+                <div class="grid grid-cols-5 ${borderCls} rounded-xl overflow-hidden bg-white">${cells}</div>
+                <span class="text-[11px] font-extrabold ${labelCls} mt-1">${footerText}</span>
+              </div>
+            `;
+          }
+
+          const leftFrame = rightIsBig
+            ? buildSplitFrame(0, restSmall, `のこり ${restSmall}`, false)
+            : buildSplitFrame(big, needForTen, `${big} ＋ ${needForTen} ＝ 10`, true);
+
+          const rightFrame = rightIsBig
+            ? buildSplitFrame(big, needForTen, `${big} ＋ ${needForTen} ＝ 10`, true)
+            : buildSplitFrame(0, restSmall, `のこり ${restSmall}`, false);
+
+          diagBox.innerHTML = `<div class="flex items-center gap-4">${leftFrame}<span class="text-xl font-extrabold text-slate-400">＋</span>${rightFrame}</div>`;
+          return;
+        }
+
+        if (q.a <= 10) {
+          textBox.textContent = showAnswer
+            ? `${q.a} と ${q.b} を あわせると ${q.answer} になるよ！（${q.a} ＋ ${q.b} ＝ ${q.answer}）`
+            : `${q.a} に ${q.b} を あわせて いくつに なるか かぞえてみよう！`;
+          let cells = '';
+          for (let i = 0; i < 10; i++) {
+            let inner = '';
+            if (i < q.a) {
+              inner = `<div class="w-6 h-6 rounded-full" style="background:#FB923C; border:2px solid #C2410C;"></div>`;
+            } else if (i < q.a + q.b) {
+              inner = `<div class="w-6 h-6 rounded-full" style="background:#22C55E; border:2px solid #15803D;"></div>`;
+            }
+            cells += `<div class="w-9 h-9 border border-slate-200 bg-white flex items-center justify-center">${inner}</div>`;
+          }
+          diagBox.innerHTML = `<div class="grid grid-cols-5 border-2 border-slate-300 rounded-xl overflow-hidden bg-white">${cells}</div>`;
+          return;
+        }
+
+        if (q.a <= 10) {
+          textBox.textContent = showAnswer
+            ? `${q.a} と ${q.b} を あわせると ${q.answer} になるよ！（${q.a} ＋ ${q.b} ＝ ${q.answer}）`
+            : `${q.a} に ${q.b} を あわせて いくつに なるか かぞえてみよう！`;
+          let cells = '';
+          for (let i = 0; i < 10; i++) {
+            let inner = '';
+            if (i < q.a) {
+              inner = `<div class="w-6 h-6 rounded-full relative" style="background:#FB923C; border:2px solid #C2410C;"><span class="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-white/75"></span></div>`;
+            } else if (i < q.a + q.b) {
+              inner = `<div class="w-6 h-6 rounded-full relative" style="background:#22C55E; border:2px solid #15803D;"><span class="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-white/75"></span></div>`;
+            }
+            cells += `<div class="w-9 h-9 border border-slate-200 bg-white flex items-center justify-center">${inner}</div>`;
+          }
+          diagBox.innerHTML = `<div class="grid grid-cols-5 border-2 border-slate-300 rounded-xl overflow-hidden bg-white shadow-2xs">${cells}</div>`;
+          return;
+        }
+
+        // コース3：十何＋1けた（10より大きい部分もすべて区切りマスの丸の図で表示）
+        const aOnes = q.a % 10;
+        const sumOnes = aOnes + q.b;
+        textBox.textContent = sumOnes >= 10
+          ? `${q.a} を 10 と ${aOnes} に わけて、バラの ${aOnes} と ${q.b} を あわせて 10 の まとまりを つくろう！`
+          : `${q.a} を 10 と ${aOnes} に わけて、バラの ${aOnes} と ${q.b} を たしてから 10 と あわせよう！`;
+
+        diagBox.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="flex flex-col items-center">
+              ${renderTenFrameGrid(10, 10, '#38BDF8', '#0369A1', 0)}
+              <span class="text-[11px] font-extrabold text-sky-700 mt-1">10 の まとまり</span>
+            </div>
+            <span class="text-lg font-extrabold text-slate-400">＋</span>
+            <div class="flex flex-col items-center">
+              ${renderTenFrameGrid(10, aOnes, '#FB923C', '#C2410C', 0)}
+              <span class="text-[11px] font-extrabold text-orange-700 mt-1">バラの ${aOnes}</span>
+            </div>
+            <span class="text-lg font-extrabold text-slate-400">＋</span>
+            <div class="flex flex-col items-center">
+              ${renderTenFrameGrid(10, q.b, '#22C55E', '#15803D', 0)}
+              <span class="text-[11px] font-extrabold text-emerald-700 mt-1">たす ${q.b}</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ひき算のヒント（引く丸は点線円＋斜め線）
+      if (q.a < 10) {
+        textBox.textContent = showAnswer
+          ? `${q.a} から ${q.b} を とると、のこりは ${q.answer} だよ！（${q.a} − ${q.b} ＝ ${q.answer}）`
+          : `${q.a} から ${q.b} を とると、いくつ のこるかな？`;
+        diagBox.innerHTML = `
+          <div class="flex flex-col items-center">
+            ${renderTenFrameGrid(10, q.a, '#38BDF8', '#0369A1', q.b)}
+            <span class="text-[11px] font-extrabold text-sky-700 mt-1">${q.a} から ${q.b} を とる</span>
+          </div>
+        `;
+        return;
+      }
+
+      const aOnes = q.a % 10;
+      if (aOnes >= q.b) {
+        textBox.textContent = `${q.a} を 10 と ${aOnes} に わけて、バラの ${aOnes} から ${q.b} を ひいて、10 と あわせよう！`;
+        diagBox.innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="flex flex-col items-center">
+              ${renderTenFrameGrid(10, 10, '#38BDF8', '#0369A1', 0)}
+              <span class="text-[11px] font-extrabold text-sky-700 mt-1">10 は そのまま</span>
+            </div>
+            <span class="text-xl font-extrabold text-slate-400">＋</span>
+            <div class="flex flex-col items-center">
+              ${renderTenFrameGrid(10, aOnes, '#22C55E', '#15803D', q.b)}
+              <span class="text-[11px] font-extrabold text-emerald-700 mt-1">${aOnes} から ${q.b} を とる</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // レベル3：十何−1けた（くり下がりあり・10の丸から点線斜線で引き、その残りとバラがそれぞれ示される）
+      const tenRem = 10 - q.b;
+      textBox.textContent = `${q.a} を 10 と ${aOnes} に わけて、10 から ${q.b} を ひくと ${tenRem}。その のこりの ${tenRem} と ${aOnes} を あわせよう！`;
+      diagBox.innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="flex flex-col items-center">
+            ${renderTenFrameGrid(10, 10, '#38BDF8', '#0369A1', q.b)}
+            <span class="text-[11px] font-extrabold text-sky-700 mt-1">10 から ${q.b} を とる（のこり ${tenRem}）</span>
+          </div>
+          <span class="text-xl font-extrabold text-slate-400">＋</span>
+          <div class="flex flex-col items-center">
+            ${renderTenFrameGrid(10, aOnes, '#22C55E', '#15803D', 0)}
+            <span class="text-[11px] font-extrabold text-emerald-700 mt-1">わけておいた ${aOnes}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. コース4（ステップ式筆算）＆ Sコース筆算メモ レンダラー
+       ========================================================================== */
+    function renderHissanBoard() {
+      const q = session.currentQuestion;
+      if (!q || q.type !== 'hissan') return;
+      const h = q.hissan;
+      const activeStep = h.steps[session.hissanStepIdx];
+      const activeId = activeStep ? activeStep.id : null;
+
+      // 右側のステップリスト＆手順ヒントを更新
+      const stepsListEl = document.getElementById('hissan-steps-list');
+      stepsListEl.innerHTML = h.steps.map((st, idx) => {
+        const done = idx < session.hissanStepIdx || session.isAnswered;
+        const current = idx === session.hissanStepIdx && !session.isAnswered;
+        const cls = done
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : (current ? 'bg-amber-300 text-slate-900 border-amber-500' : 'bg-white text-slate-400 border-slate-200');
+        return `
+          <div class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold flex items-center justify-between ${cls}">
+            <span>${st.label}</span>
+            ${done ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      const guideTitle = document.getElementById('hissan-guide-title');
+      const guideText = document.getElementById('hissan-guide-text');
+      if (activeStep && !session.isAnswered) {
+        guideTitle.textContent = activeStep.label;
+        guideText.textContent = activeStep.guide;
+      } else {
+        guideTitle.textContent = 'かんせい！';
+        guideText.textContent = `こたえは ${h.answer} だね！ よくできました！`;
+      }
+
+      // 繰り下がり斜線判定（ひき算で borrowTens 完了後、十の位・一の位の両方に斜線）
+      const tensSlashed = h.op === '−' && h.borrow && (session.hissanValues.borrowTens !== undefined);
+      const onesSlashed = tensSlashed;
+
+      function cellBox(id, displayVal, isSmallMemo = false) {
+        const isTarget = activeId === id && !session.isAnswered;
+        const hasVal = displayVal !== undefined && displayVal !== '';
+        const sizeCls = isSmallMemo ? 'w-[76px] h-[52px] text-2xl' : 'w-[86px] h-[76px] text-4xl';
+        const stateCls = isTarget
+          ? 'bg-amber-100 border-4 border-amber-500 text-slate-900 hissan-active-cell'
+          : (hasVal ? 'bg-emerald-50 border-2 border-emerald-400 text-emerald-900' : 'bg-slate-50 border-2 border-dashed border-slate-300 text-slate-300');
+        return `
+          <div class="${sizeCls} rounded-2xl ${stateCls} font-extrabold flex items-center justify-center transition">
+            ${hasVal ? displayVal : (isTarget ? '？' : '')}
+          </div>
+        `;
+      }
+
+      // 1行目：くり上がり / くり下がりメモ行
+      let memoRow = '<div class="w-[56px]"></div>';
+      if (h.op === '＋') {
+        memoRow += h.carry === 1
+          ? cellBox('carry', session.hissanValues.carry, true)
+          : '<div class="w-[76px] h-[52px]"></div>';
+        memoRow += '<div class="w-[76px] h-[52px]"></div>';
+      } else {
+        memoRow += h.borrow
+          ? cellBox('borrowTens', session.hissanValues.borrowTens, true)
+          : '<div class="w-[76px] h-[52px]"></div>';
+        memoRow += h.borrow
+          ? cellBox('borrowOnes', session.hissanValues.borrowOnes, true)
+          : '<div class="w-[76px] h-[52px]"></div>';
+      }
+
+      // 2行目：ひかれる数 / たされる数
+      const topRow = `
+        <div class="w-[56px]"></div>
+        <div class="w-[86px] h-[72px] flex items-center justify-center text-5xl font-extrabold text-slate-800 ${tensSlashed ? 'hissan-slashed' : ''}">${h.aTens}</div>
+        <div class="w-[86px] h-[72px] flex items-center justify-center text-5xl font-extrabold text-slate-800 ${onesSlashed ? 'hissan-slashed' : ''}">${h.aOnes}</div>
+      `;
+
+      // 3行目：演算子 ＋ ひく数 / たす数
+      const botRow = `
+        <div class="w-[56px] h-[72px] flex items-center justify-center text-4xl font-extrabold ${h.op === '＋' ? 'text-orange-500' : 'text-sky-600'}">${h.op}</div>
+        <div class="w-[86px] h-[72px] flex items-center justify-center text-5xl font-extrabold text-slate-800">${h.bTens > 0 ? h.bTens : ''}</div>
+        <div class="w-[86px] h-[72px] flex items-center justify-center text-5xl font-extrabold text-slate-800">${h.bOnes}</div>
+      `;
+
+      // 4行目：答え行
+      const ansRow = `
+        <div class="w-[56px]"></div>
+        ${cellBox('ansTens', session.hissanValues.ansTens, false)}
+        ${cellBox('ansOnes', session.hissanValues.ansOnes, false)}
+      `;
+
+      document.getElementById('hissan-grid-container').innerHTML = `
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="flex items-center gap-2 text-[11px] font-extrabold text-slate-400">
+            <div class="w-[56px]"></div>
+            <div class="w-[86px] text-center">十のくらい</div>
+            <div class="w-[86px] text-center">一のくらい</div>
+          </div>
+          <div class="flex items-center gap-2">${memoRow}</div>
+          <div class="flex items-center gap-2">${topRow}</div>
+          <div class="flex items-center gap-2">${botRow}</div>
+          <div class="w-full h-[4px] bg-slate-800 rounded-full my-1"></div>
+          <div class="flex items-center gap-2">${ansRow}</div>
+        </div>
+      `;
+    }
+
+    // Sコース用の筆算メモ操作
+    function openWordScratchpad() {
+      SoundFX.click();
+      session.wordScratchOpen = true;
+      document.getElementById('word-scratch-open-btn').classList.add('hidden');
+      document.getElementById('word-scratch-board').classList.remove('hidden');
+      renderWordScratchpad();
+      scheduleFitScreen();
+    }
+
+    function selectScratchCell(cellKey) {
+      SoundFX.click();
+      session.activeScratchCell = cellKey;
+      renderWordScratchpad();
+    }
+
+    function setScratchSlash() {
+      if (!session.activeScratchCell) return;
+      SoundFX.click();
+      const cur = session.scratchCells[session.activeScratchCell] || '';
+      session.scratchCells[session.activeScratchCell] = cur.includes('／') ? cur.replace('／', '') : (cur + '／');
+      renderWordScratchpad();
+    }
+
+    function clearWordScratchpad() {
+      SoundFX.click();
+      session.scratchCells = {};
+      session.activeScratchCell = null;
+      renderWordScratchpad();
+    }
+
+    function renderWordScratchpad() {
+      const grid = document.getElementById('word-scratch-grid');
+      if (!grid) return;
+
+      const rows = [
+        ['m_tens', 'm_ones'],
+        ['t_tens', 't_ones'],
+        ['b_tens', 'b_ones'],
+        ['a_tens', 'a_ones']
+      ];
+
+      const rowHtml = rows.map((cols, rIdx) => {
+        const prefix = rIdx === 2
+          ? `<button type="button" onclick="selectScratchCell('op_cell')" class="w-10 h-10 rounded-lg border ${session.activeScratchCell === 'op_cell' ? 'border-amber-500 bg-amber-100' : 'border-slate-300 bg-slate-50'} font-extrabold text-lg text-slate-700">${session.scratchCells['op_cell'] || '±'}</button>`
+          : '<div class="w-10"></div>';
+
+        const cells = cols.map(key => {
+          const val = session.scratchCells[key] || '';
+          const isAct = session.activeScratchCell === key;
+          const hCls = rIdx === 0 ? 'h-9 text-base' : 'h-11 text-xl';
+          return `
+            <button type="button" onclick="selectScratchCell('${key}')"
+              class="w-14 ${hCls} rounded-lg border-2 ${isAct ? 'border-amber-500 bg-amber-100' : 'border-slate-300 bg-white'} font-extrabold text-slate-800 flex items-center justify-center">
+              ${val}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          ${rIdx === 3 ? '<div class="w-full h-[3px] bg-slate-700 rounded-full my-0.5"></div>' : ''}
+          <div class="flex items-center gap-1.5">${prefix}${cells}</div>
+        `;
+      }).join('');
+
+      grid.innerHTML = `<div class="flex flex-col items-center gap-1">${rowHtml}</div>`;
+    }
+
+    /* ==========================================================================
+       9. 学習セッション管理 ＆ 画面遷移
+       ========================================================================== */
+    const session = {
+      modeId: 'add',
+      courseNum: 1,
+      targetCount: 5,
+      bonusExp: 1,
+      solvedCount: 0,
+      currentIndex: 0,
+      currentQuestion: null,
+      recentQuestionKeys: [],
+      pendingBlooms: [],
+      singleInput: '',
+      hissanStepIdx: 0,
+      hissanValues: {},
+      wordLeftInput: '',
+      wordRightInput: '',
+      wordOp: '',
+      wordEqPressed: false,
+      wordFormulaAnsInput: '',
+      wordAnswerInput: '',
+      wordActiveField: 'left',
+      wordScratchOpen: false,
+      scratchCells: {},
+      activeScratchCell: null,
+      hintVisible: false,
+      isAnswered: false,
+      pendingModalMode: 'add',
+      pendingModalCourse: 1
+    };
+
+    function showScreen(screenId) {
+      ['screen-home', 'screen-play', 'screen-result'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === screenId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      scheduleFitScreen();
+    }
+
+    function openQuestionCountModal(modeId, courseNum) {
+      SoundFX.click();
+      session.pendingModalMode = modeId;
+      session.pendingModalCourse = courseNum;
+
+      const seedInfo = getSeedGrowthInfo(saveData.seedExp);
+      document.getElementById('modal-seed-visual').innerHTML = renderGardenPotSVG(seedInfo.lv, true);
+
+      if (modeId === 'mix') {
+        document.getElementById('modal-course-subtitle').textContent = 'Sコース｜ぶんしょうもんだい';
+      } else {
+        const modeObj = MODES[modeId];
+        const courseObj = modeObj.courses.find(c => c.num === courseNum);
+        document.getElementById('modal-course-subtitle').textContent = `${modeObj.name} コース${courseNum}：${courseObj.title}`;
+      }
+
+      document.getElementById('modal-question-count').classList.remove('hidden');
+    }
+
+    function closeQuestionCountModal() {
+      SoundFX.click();
+      document.getElementById('modal-question-count').classList.add('hidden');
+    }
+
+    function startCourseSession(targetCount, bonusExp) {
+      SoundFX.click();
+      document.getElementById('modal-question-count').classList.add('hidden');
+
+      session.modeId = session.pendingModalMode;
+      session.courseNum = session.pendingModalCourse;
+      session.targetCount = targetCount;
+      session.bonusExp = bonusExp;
+      session.solvedCount = 0;
+      session.currentIndex = 0;
+      session.recentQuestionKeys = [];
+      session.pendingBlooms = [];
+
+      const badge = document.getElementById('play-course-badge');
+      const titleEl = document.getElementById('play-course-title');
+
+      if (session.modeId === 'mix') {
+        badge.textContent = 'Sコース';
+        badge.className = 'px-3 py-1 rounded-lg bg-amber-500 text-white font-extrabold text-xs shrink-0';
+        titleEl.textContent = 'ぶんしょうもんだい';
+      } else {
+        const modeObj = MODES[session.modeId];
+        const courseObj = modeObj.courses.find(c => c.num === session.courseNum);
+        badge.textContent = `${modeObj.name} コース${session.courseNum}`;
+        badge.className = `px-3 py-1 rounded-lg ${session.modeId === 'add' ? 'bg-orange-500' : 'bg-sky-600'} text-white font-extrabold text-xs shrink-0`;
+        titleEl.textContent = courseObj.title;
+      }
+
+      updatePlaySeedUI(false);
+      showScreen('screen-play');
+      loadNextQuestion();
+    }
+
+    function retrySession() {
+      SoundFX.click();
+      session.pendingModalMode = session.modeId;
+      session.pendingModalCourse = session.courseNum;
+      startCourseSession(session.targetCount, session.bonusExp);
+    }
+
+    function backToHome() {
+      SoundFX.click();
+      renderHomeScreen();
+      showScreen('screen-home');
+    }
+
+    function openQuitConfirmModal() {
+      SoundFX.click();
+      document.getElementById('modal-quit-confirm').classList.remove('hidden');
+    }
+
+    function closeQuitConfirmModal() {
+      SoundFX.click();
+      document.getElementById('modal-quit-confirm').classList.add('hidden');
+    }
+
+    function confirmQuitToHome() {
+      document.getElementById('modal-quit-confirm').classList.add('hidden');
+      backToHome();
+    }
+
+    function updatePlaySeedUI(showPopup = false) {
+      const info = getSeedGrowthInfo(saveData.seedExp);
+      document.getElementById('play-progress-text').textContent = `${session.solvedCount} / ${session.targetCount}`;
+      document.getElementById('play-seed-icon').innerHTML = renderGardenPotSVG(info.lv, true);
+      document.getElementById('play-seed-lv-text').textContent = `${info.name}（Lv.${info.lv}）`;
+      document.getElementById('play-seed-bar').style.width = `${(info.step / EXP_PER_BLOOM) * 100}%`;
+
+      if (session.pendingBlooms && session.pendingBlooms.length > 0) {
+        document.getElementById('play-seed-remain-text').innerHTML =
+          `<span class="text-pink-600 font-extrabold"><i class="fa-solid fa-sparkles mr-0.5"></i>おはなが さいたよ！ さいごまで がんばろう♪</span>`;
+      } else {
+        document.getElementById('play-seed-remain-text').innerHTML =
+          `おはなが さくまで あと <span class="text-amber-600 font-extrabold">${info.remain}</span> もん！`;
+      }
+
+      const popup = document.getElementById('play-water-popup');
+      if (showPopup) popup.classList.remove('hidden');
+      else popup.classList.add('hidden');
+    }
+
+    function toggleHintVisibility() {
+      SoundFX.click();
+      session.hintVisible = !session.hintVisible;
+      const placeholder = document.getElementById('hint-hidden-placeholder');
+      const visibleContent = document.getElementById('hint-visible-content');
+      const label = document.getElementById('hint-toggle-label');
+
+      if (session.hintVisible) {
+        placeholder.classList.add('hidden');
+        visibleContent.classList.remove('hidden');
+        label.textContent = 'ヒントを かくす';
+        if (session.currentQuestion && session.currentQuestion.type === 'normal') {
+          renderHintForQuestion(session.currentQuestion);
+        }
+      } else {
+        placeholder.classList.remove('hidden');
+        visibleContent.classList.add('hidden');
+        label.textContent = 'ヒントを みる';
+      }
+    }
+
+    function loadNextQuestion() {
+      session.currentIndex++;
+      session.isAnswered = false;
+      session.singleInput = '';
+      session.hissanStepIdx = 0;
+      session.hissanValues = {};
+      session.wordLeftInput = '';
+      session.wordRightInput = '';
+      session.wordOp = '';
+      session.wordEqPressed = false;
+      session.wordFormulaAnsInput = '';
+      session.wordAnswerInput = '';
+      session.wordActiveField = 'left';
+      session.wordScratchOpen = false;
+      session.scratchCells = {};
+      session.activeScratchCell = null;
+      session.hintVisible = false;
+
+      const q = generateUniqueQuestion(session.modeId, session.courseNum);
+      session.currentQuestion = q;
+
+      document.getElementById('play-progress-text').textContent = `${session.solvedCount} / ${session.targetCount}`;
+      document.getElementById('play-water-popup').classList.add('hidden');
+      document.getElementById('check-btn').classList.remove('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+
+      const areaNormal = document.getElementById('play-area-normal');
+      const areaHissan = document.getElementById('play-area-hissan');
+      const areaWord = document.getElementById('play-area-word');
+      const feedbackEl = document.getElementById('play-feedback');
+      const wordOpBar = document.getElementById('word-bottom-op-bar');
+
+      areaNormal.classList.add('hidden');
+      areaHissan.classList.add('hidden');
+      areaWord.classList.add('hidden');
+
+      if (q.type === 'normal') {
+        areaNormal.classList.remove('hidden');
+        feedbackEl.classList.remove('hidden');
+        wordOpBar.classList.add('hidden');
+
+        document.getElementById('normal-num-a').textContent = q.a;
+        const opEl = document.getElementById('normal-op');
+        opEl.textContent = q.op;
+        opEl.className = `text-4xl font-extrabold ${q.op === '＋' ? 'text-orange-500' : 'text-sky-600'}`;
+        document.getElementById('normal-num-b').textContent = q.b;
+        renderNormalInput();
+
+        document.getElementById('hint-hidden-placeholder').classList.remove('hidden');
+        document.getElementById('hint-visible-content').classList.add('hidden');
+        document.getElementById('hint-toggle-label').textContent = 'ヒントを みる';
+
+        setFeedback('すうじを いれて「こたえあわせ！」を おそう！', 'neutral');
+      } else if (q.type === 'hissan') {
+        areaHissan.classList.remove('hidden');
+        feedbackEl.classList.remove('hidden');
+        wordOpBar.classList.add('hidden');
+
+        renderHissanBoard();
+        setFeedback('ひかる マスに はいる すうじを いれてね！', 'neutral');
+      } else {
+        areaWord.classList.remove('hidden');
+        feedbackEl.classList.remove('hidden');
+        wordOpBar.classList.remove('hidden');
+
+        document.getElementById('word-problem-text').textContent = q.text;
+        document.getElementById('word-inline-alert').classList.add('hidden');
+        document.getElementById('word-answer-unit').textContent = q.unit;
+        selectWordOperator('');
+        setWordActiveField('left');
+        renderWordInputs();
+        setFeedback('「＋」「−」「＝」を つかって しきと こたえを いれよう！', 'neutral');
+
+        const scratchSec = document.getElementById('word-scratchpad-section');
+        if (q.needsScratchpad) {
+          scratchSec.classList.remove('hidden');
+          document.getElementById('word-scratch-open-btn').classList.remove('hidden');
+          document.getElementById('word-scratch-board').classList.add('hidden');
+        } else {
+          scratchSec.classList.add('hidden');
+        }
+      }
+
+      scheduleFitScreen();
+    }
+
+    function renderNormalInput() {
+      const disp = document.getElementById('normal-answer-display');
+      if (session.singleInput !== '') {
+        disp.textContent = session.singleInput;
+        disp.className = 'text-5xl font-extrabold text-slate-800';
+      } else {
+        disp.textContent = '？';
+        disp.className = 'text-5xl font-extrabold text-slate-300';
+      }
+    }
+
+    function selectWordOperator(op) {
+      if (session.isAnswered) return;
+      if (op) SoundFX.click();
+      session.wordOp = op;
+      session.activeScratchCell = null;
+
+      const opDisp = document.getElementById('word-op-display');
+      const plusBtn = document.getElementById('word-bottom-plus');
+      const minusBtn = document.getElementById('word-bottom-minus');
+
+      if (op === '＋') {
+        opDisp.textContent = '＋';
+        opDisp.className = 'min-w-[26px] text-center text-orange-600';
+        plusBtn.className = 'numpad-key py-2.5 rounded-2xl bg-orange-500 border-2 border-orange-600 text-2xl font-extrabold text-white flex items-center justify-center';
+        minusBtn.className = 'numpad-key py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-2xl font-extrabold text-sky-700 flex items-center justify-center';
+      } else if (op === '−') {
+        opDisp.textContent = '−';
+        opDisp.className = 'min-w-[26px] text-center text-sky-600';
+        plusBtn.className = 'numpad-key py-2.5 rounded-2xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 text-2xl font-extrabold text-orange-700 flex items-center justify-center';
+        minusBtn.className = 'numpad-key py-2.5 rounded-2xl bg-sky-600 border-2 border-sky-700 text-2xl font-extrabold text-white flex items-center justify-center';
+      } else {
+        opDisp.textContent = '？';
+        opDisp.className = 'min-w-[26px] text-center text-slate-300';
+        plusBtn.className = 'numpad-key py-2.5 rounded-2xl bg-orange-100 hover:bg-orange-200 border-2 border-orange-300 text-2xl font-extrabold text-orange-700 flex items-center justify-center';
+        minusBtn.className = 'numpad-key py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-2xl font-extrabold text-sky-700 flex items-center justify-center';
+      }
+
+      if (op && session.wordLeftInput !== '' && session.wordRightInput === '') {
+        setWordActiveField('right');
+      } else {
+        renderWordInputs();
+      }
+      renderWordScratchpad();
+    }
+
+    function pressWordEquals() {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      session.wordEqPressed = true;
+      session.activeScratchCell = null;
+      setWordActiveField('formulaAns');
+    }
+
+    function setWordActiveField(field) {
+      if (session.isAnswered) return;
+      session.wordActiveField = field;
+      session.activeScratchCell = null;
+      if (field === 'formulaAns') {
+        session.wordEqPressed = true;
+      }
+
+      const fCard = document.getElementById('word-formula-card');
+      const aCard = document.getElementById('word-answer-card');
+      const fBadge = document.getElementById('word-formula-badge');
+      const aBadge = document.getElementById('word-answer-badge');
+
+      if (field === 'left' || field === 'right' || field === 'formulaAns') {
+        fCard.className = 'col-span-8 cursor-pointer rounded-2xl bg-amber-50/70 border-2 border-amber-400 ring-2 ring-amber-200 p-3 transition flex flex-col justify-between gap-2';
+        aCard.className = 'col-span-4 cursor-pointer rounded-2xl bg-slate-50 border-2 border-slate-200 p-3 transition flex flex-col justify-between gap-2';
+        fBadge.classList.remove('hidden');
+        aBadge.classList.add('hidden');
+      } else {
+        fCard.className = 'col-span-8 cursor-pointer rounded-2xl bg-slate-50 border-2 border-slate-200 p-3 transition flex flex-col justify-between gap-2';
+        aCard.className = 'col-span-4 cursor-pointer rounded-2xl bg-amber-50/70 border-2 border-amber-400 ring-2 ring-amber-200 p-3 transition flex flex-col justify-between gap-2';
+        fBadge.classList.add('hidden');
+        aBadge.classList.remove('hidden');
+      }
+      renderWordInputs();
+      renderWordScratchpad();
+    }
+
+    function renderWordInputs() {
+      const lNum = document.getElementById('word-left-num');
+      const isLeftAct = session.wordActiveField === 'left' && !session.isAnswered;
+      if (session.wordLeftInput !== '') {
+        lNum.textContent = session.wordLeftInput;
+        lNum.className = `min-w-[52px] py-1 px-1.5 rounded-xl bg-white border-2 ${isLeftAct ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-300'} text-center text-slate-800`;
+      } else {
+        lNum.textContent = '？';
+        lNum.className = `min-w-[52px] py-1 px-1.5 rounded-xl bg-white border-2 ${isLeftAct ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-300'} text-center text-slate-300`;
+      }
+
+      const rNum = document.getElementById('word-right-num');
+      const isRightAct = session.wordActiveField === 'right' && !session.isAnswered;
+      if (session.wordRightInput !== '') {
+        rNum.textContent = session.wordRightInput;
+        rNum.className = `min-w-[52px] py-1 px-1.5 rounded-xl bg-white border-2 ${isRightAct ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-300'} text-center text-slate-800`;
+      } else {
+        rNum.textContent = '？';
+        rNum.className = `min-w-[52px] py-1 px-1.5 rounded-xl bg-white border-2 ${isRightAct ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-300'} text-center text-slate-300`;
+      }
+
+      const eqDisp = document.getElementById('word-eq-display');
+      const eqBtn = document.getElementById('word-bottom-eq');
+      const isFormulaAnsAct = session.wordActiveField === 'formulaAns' && !session.isAnswered;
+      if (session.wordEqPressed || session.wordFormulaAnsInput !== '') {
+        eqDisp.className = 'min-w-[26px] text-center text-slate-700';
+      } else {
+        eqDisp.className = 'min-w-[26px] text-center text-slate-300';
+      }
+      if (eqBtn) {
+        eqBtn.className = isFormulaAnsAct
+          ? 'numpad-key py-2.5 rounded-2xl bg-amber-400 border-2 border-amber-600 text-2xl font-extrabold text-slate-900 flex items-center justify-center'
+          : 'numpad-key py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-2xl font-extrabold text-amber-800 flex items-center justify-center';
+      }
+
+      const fAns = document.getElementById('word-formula-ans');
+      if (session.wordFormulaAnsInput !== '') {
+        fAns.textContent = session.wordFormulaAnsInput;
+        fAns.className = `min-w-[56px] py-1 px-1.5 rounded-xl bg-white border-2 ${isFormulaAnsAct ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-300'} text-center text-slate-800`;
+      } else {
+        fAns.textContent = '？';
+        fAns.className = `min-w-[56px] py-1 px-1.5 rounded-xl bg-white border-2 ${isFormulaAnsAct ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-300'} text-center text-slate-300`;
+      }
+
+      const aDisp = document.getElementById('word-answer-display');
+      if (session.wordAnswerInput !== '') {
+        aDisp.textContent = session.wordAnswerInput;
+        aDisp.className = 'text-3xl font-extrabold text-slate-800';
+      } else {
+        aDisp.textContent = '？';
+        aDisp.className = 'text-3xl font-extrabold text-slate-300';
+      }
+    }
+
+    /* ==========================================================================
+       10. テンキー入力 ＆ ステップ判定
+       ========================================================================== */
+    function inputKey(digit) {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      const q = session.currentQuestion;
+      if (!q) return;
+
+      // Sコースで筆算メモセルが選択されている場合はそちらへ入力
+      if (q.type === 'word' && session.activeScratchCell) {
+        const cur = session.scratchCells[session.activeScratchCell] || '';
+        if (cur.length < 3) {
+          session.scratchCells[session.activeScratchCell] = cur + digit;
+          renderWordScratchpad();
+        }
+        return;
+      }
+
+      if (q.type === 'normal') {
+        if (session.singleInput.length >= 3) return;
+        session.singleInput = session.singleInput === '0' ? digit : session.singleInput + digit;
+        renderNormalInput();
+        return;
+      }
+
+      if (q.type === 'hissan') {
+        const h = q.hissan;
+        const step = h.steps[session.hissanStepIdx];
+        if (!step) return;
+        const cur = session.singleInput;
+        const maxLen = String(step.expected).length;
+        const nextStr = cur.length >= maxLen ? digit : cur + digit;
+        session.singleInput = nextStr;
+        session.hissanValues[step.id] = nextStr;
+        renderHissanBoard();
+
+        // 期待される桁数が揃ったら自動判定してテンポよく次の手順へ進む
+        if (nextStr.length === maxLen) {
+          const numVal = parseInt(nextStr, 10);
+          if (numVal === step.expected) {
+            session.singleInput = '';
+            session.hissanStepIdx++;
+            if (session.hissanStepIdx >= h.steps.length) {
+              renderHissanBoard();
+              completeQuestionSuccess(`大せいかい！ ${h.a} ${h.op} ${h.b} ＝ ${h.answer} だね！`);
+            } else {
+              SoundFX.click();
+              renderHissanBoard();
+              setFeedback('いいね！ つぎの ひかる マスに すすもう！', 'neutral');
+            }
+          } else {
+            SoundFX.wrong();
+            setFeedback('おしい！ もういちど かんがえて いれてみよう！', 'warn');
+            setTimeout(() => {
+              if (!session.isAnswered && session.currentQuestion === q) {
+                session.singleInput = '';
+                session.hissanValues[step.id] = '';
+                renderHissanBoard();
+              }
+            }, 420);
+          }
+        }
+        return;
+      }
+
+      if (q.type === 'word') {
+        if (session.wordActiveField === 'left') {
+          if (session.wordLeftInput.length >= 3) return;
+          session.wordLeftInput = session.wordLeftInput === '0' ? digit : session.wordLeftInput + digit;
+          renderWordInputs();
+        } else if (session.wordActiveField === 'right') {
+          if (session.wordRightInput.length >= 3) return;
+          session.wordRightInput = session.wordRightInput === '0' ? digit : session.wordRightInput + digit;
+          renderWordInputs();
+        } else if (session.wordActiveField === 'formulaAns') {
+          if (session.wordFormulaAnsInput.length >= 3) return;
+          session.wordFormulaAnsInput = session.wordFormulaAnsInput === '0' ? digit : session.wordFormulaAnsInput + digit;
+          renderWordInputs();
+
+          // 式（〇 ＋ △ ＝ □）がすべて入力されたら、自動で「こたえ」入力枠へ移動
+          if (session.wordLeftInput !== '' && session.wordOp && session.wordRightInput !== '') {
+            const leftVal = parseInt(session.wordLeftInput, 10);
+            const rightVal = parseInt(session.wordRightInput, 10);
+            const calcVal = session.wordOp === '＋' ? (leftVal + rightVal) : Math.max(0, leftVal - rightVal);
+            const expectedLen = String(calcVal).length;
+            if (session.wordFormulaAnsInput.length >= expectedLen) {
+              setTimeout(() => {
+                if (!session.isAnswered && session.currentQuestion === q && session.wordActiveField === 'formulaAns') {
+                  setWordActiveField('answer');
+                }
+              }, 140);
+            }
+          }
+        } else {
+          if (session.wordAnswerInput.length >= 3) return;
+          session.wordAnswerInput = session.wordAnswerInput === '0' ? digit : session.wordAnswerInput + digit;
+          renderWordInputs();
+        }
+      }
+    }
+
+    function inputClear() {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      const q = session.currentQuestion;
+      if (!q) return;
+
+      if (q.type === 'word' && session.activeScratchCell) {
+        session.scratchCells[session.activeScratchCell] = '';
+        renderWordScratchpad();
+        return;
+      }
+
+      if (q.type === 'normal') {
+        session.singleInput = '';
+        renderNormalInput();
+      } else if (q.type === 'hissan') {
+        const step = q.hissan.steps[session.hissanStepIdx];
+        if (step) {
+          session.singleInput = '';
+          session.hissanValues[step.id] = '';
+          renderHissanBoard();
+        }
+      } else if (q.type === 'word') {
+        if (session.wordActiveField === 'left') session.wordLeftInput = '';
+        else if (session.wordActiveField === 'right') session.wordRightInput = '';
+        else if (session.wordActiveField === 'formulaAns') session.wordFormulaAnsInput = '';
+        else session.wordAnswerInput = '';
+        renderWordInputs();
+      }
+    }
+
+    function inputBackspace() {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      const q = session.currentQuestion;
+      if (!q) return;
+
+      if (q.type === 'word' && session.activeScratchCell) {
+        const cur = session.scratchCells[session.activeScratchCell] || '';
+        session.scratchCells[session.activeScratchCell] = cur.slice(0, -1);
+        renderWordScratchpad();
+        return;
+      }
+
+      if (q.type === 'normal') {
+        session.singleInput = session.singleInput.slice(0, -1);
+        renderNormalInput();
+      } else if (q.type === 'hissan') {
+        const step = q.hissan.steps[session.hissanStepIdx];
+        if (step) {
+          session.singleInput = session.singleInput.slice(0, -1);
+          session.hissanValues[step.id] = session.singleInput;
+          renderHissanBoard();
+        }
+      } else if (q.type === 'word') {
+        if (session.wordActiveField === 'left') {
+          session.wordLeftInput = session.wordLeftInput.slice(0, -1);
+        } else if (session.wordActiveField === 'right') {
+          session.wordRightInput = session.wordRightInput.slice(0, -1);
+        } else if (session.wordActiveField === 'formulaAns') {
+          session.wordFormulaAnsInput = session.wordFormulaAnsInput.slice(0, -1);
+        } else {
+          session.wordAnswerInput = session.wordAnswerInput.slice(0, -1);
+        }
+        renderWordInputs();
+      }
+    }
+
+    function setFeedback(msg, tone) {
+      const el = document.getElementById('play-feedback');
+      el.textContent = msg;
+      if (tone === 'success') {
+        el.className = 'min-h-[54px] rounded-2xl px-3.5 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-emerald-50 text-emerald-800 border-2 border-emerald-300 leading-snug';
+      } else if (tone === 'warn') {
+        el.className = 'min-h-[54px] rounded-2xl px-3.5 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-amber-50 text-amber-800 border-2 border-amber-300 leading-snug';
+      } else if (tone === 'error') {
+        el.className = 'min-h-[54px] rounded-2xl px-3.5 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-rose-50 text-rose-700 border-2 border-rose-300 leading-snug';
+      } else {
+        el.className = 'min-h-[54px] rounded-2xl px-3.5 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-slate-50 text-slate-600 border border-slate-200 leading-snug';
+      }
+    }
+
+    function submitCurrentAnswer() {
+      if (session.isAnswered) return;
+      const q = session.currentQuestion;
+      if (!q) return;
+
+      if (q.type === 'normal') {
+        if (session.singleInput === '') {
+          SoundFX.wrong();
+          setFeedback('こたえの すうじを いれてね！', 'warn');
+          return;
+        }
+        const val = parseInt(session.singleInput, 10);
+        if (val === q.answer) {
+          completeQuestionSuccess(`大せいかい！ ${q.a} ${q.op} ${q.b} ＝ ${q.answer} だね！`);
+        } else {
+          SoundFX.wrong();
+          setFeedback('おしい！ ヒントも さんこうにして もういちど けいさんしよう！', 'error');
+        }
+        return;
+      }
+
+      if (q.type === 'hissan') {
+        const h = q.hissan;
+        const step = h.steps[session.hissanStepIdx];
+        if (!step) return;
+        if (session.singleInput === '') {
+          SoundFX.wrong();
+          setFeedback('ひかる マスに はいる すうじを いれてね！', 'warn');
+          return;
+        }
+        const val = parseInt(session.singleInput, 10);
+        if (val === step.expected) {
+          session.singleInput = '';
+          session.hissanStepIdx++;
+          if (session.hissanStepIdx >= h.steps.length) {
+            renderHissanBoard();
+            completeQuestionSuccess(`大せいかい！ ${h.a} ${h.op} ${h.b} ＝ ${h.answer} だね！`);
+          } else {
+            SoundFX.click();
+            renderHissanBoard();
+            setFeedback('いいね！ つぎの ひかる マスに すすもう！', 'neutral');
+          }
+        } else {
+          SoundFX.wrong();
+          setFeedback('おしい！ みぎの てじゅんガイドを みて もういちど いれよう！', 'error');
+        }
+        return;
+      }
+
+      if (q.type === 'word') {
+        const alertEl = document.getElementById('word-inline-alert');
+        if (session.wordLeftInput === '') {
+          SoundFX.wrong();
+          setWordActiveField('left');
+          alertEl.textContent = 'まずは「しき」の ひだりの すうじを いれてね！';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+        if (!session.wordOp) {
+          SoundFX.wrong();
+          alertEl.textContent = '「＋」か「−」の ボタンを おしてね！';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+        if (session.wordRightInput === '') {
+          SoundFX.wrong();
+          setWordActiveField('right');
+          alertEl.textContent = '「しき」の みぎの すうじを いれてね！';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+        if (session.wordFormulaAnsInput === '') {
+          SoundFX.wrong();
+          pressWordEquals();
+          alertEl.textContent = '「＝」を おして、しきの こたえ（□）も いれてね！';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+        if (session.wordAnswerInput === '') {
+          SoundFX.wrong();
+          setWordActiveField('answer');
+          alertEl.textContent = 'みぎの「こたえ」の すうじも いれてね！';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+
+        const userA = parseInt(session.wordLeftInput, 10);
+        const userB = parseInt(session.wordRightInput, 10);
+        const userFormulaAns = parseInt(session.wordFormulaAnsInput, 10);
+        const userAns = parseInt(session.wordAnswerInput, 10);
+        const exprOk = userA === q.a && session.wordOp === q.op && userB === q.b;
+        const formulaAnsOk = userFormulaAns === q.answer;
+        const ansOk = userAns === q.answer;
+
+        if (exprOk && formulaAnsOk && ansOk) {
+          alertEl.classList.add('hidden');
+          completeQuestionSuccess(`大せいかい！ しき（${q.a} ${q.op} ${q.b} ＝ ${q.answer}）も こたえ（${q.answerWithUnit}）も ばっちり！`);
+        } else if (exprOk && !formulaAnsOk) {
+          SoundFX.wrong();
+          setWordActiveField('formulaAns');
+          alertEl.textContent = 'しき の「＝」の あとの かずを もういちど けいさんしてみよう！';
+          alertEl.classList.remove('hidden');
+        } else if (!exprOk && ansOk) {
+          SoundFX.wrong();
+          setWordActiveField('left');
+          alertEl.textContent = 'こたえは あっているよ！「しき」の すうじや「＋」「−」を みなおそう！';
+          alertEl.classList.remove('hidden');
+        } else if (exprOk && formulaAnsOk && !ansOk) {
+          SoundFX.wrong();
+          setWordActiveField('answer');
+          alertEl.textContent = 'しきは ばっちり！ みぎの「こたえ」の すうじも あわせよう！';
+          alertEl.classList.remove('hidden');
+        } else {
+          SoundFX.wrong();
+          setWordActiveField('left');
+          alertEl.textContent = 'もんだいぶんを よく よんで、しきと こたえを かんがえよう！';
+          alertEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function completeQuestionSuccess(successMsg) {
+      session.isAnswered = true;
+      session.solvedCount++;
+
+      SoundFX.correct();
+      const res = recordSolvedQuestion(session.modeId, session.courseNum, 0);
+      if (res.bloomedFlower) {
+        session.pendingBlooms.push({ flower: res.bloomedFlower, isNew: res.isNewFlower });
+      }
+      updatePlaySeedUI(true);
+      setFeedback(successMsg, 'success');
+
+      document.getElementById('check-btn').classList.add('hidden');
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.innerHTML = session.solvedCount >= session.targetCount
+        ? 'けっかを みる <i class="fa-solid fa-trophy ml-1"></i>'
+        : 'つぎの もんだいへ <i class="fa-solid fa-arrow-right ml-1"></i>';
+    }
+
+    function goNextQuestion() {
+      SoundFX.click();
+      if (session.solvedCount >= session.targetCount) {
+        finishSession();
+      } else {
+        loadNextQuestion();
+      }
+    }
+
+    function finishSession() {
+      if (session.bonusExp > 0) {
+        const prevCycle = Math.floor(saveData.seedExp / EXP_PER_BLOOM);
+        saveData.seedExp += session.bonusExp;
+        const nextCycle = Math.floor(saveData.seedExp / EXP_PER_BLOOM);
+        if (nextCycle > prevCycle) {
+          const bloomedFromBonus = pickFlowerToBloom(session.modeId, session.courseNum);
+          let isNewFromBonus = false;
+          if (!saveData.unlockedFlowerIds.includes(bloomedFromBonus.id)) {
+            saveData.unlockedFlowerIds.push(bloomedFromBonus.id);
+            isNewFromBonus = true;
+          }
+          saveData.bloomCounts[bloomedFromBonus.id] = (saveData.bloomCounts[bloomedFromBonus.id] || 0) + 1;
+          session.pendingBlooms.push({ flower: bloomedFromBonus, isNew: isNewFromBonus });
+        }
+        persistSaveData();
+      }
+
+      SoundFX.fanfare();
+      const seedInfo = getSeedGrowthInfo(saveData.seedExp);
+      document.getElementById('result-title').textContent =
+        session.modeId === 'mix' ? 'Sコース クリア！' : `コース${session.courseNum} クリア！`;
+      document.getElementById('result-plant-visual').innerHTML = renderGardenPotSVG(seedInfo.lv, true);
+      document.getElementById('result-status-text').textContent = `${seedInfo.name}（あと ${seedInfo.remain} もんで 開花！）`;
+      document.getElementById('result-solved-count').textContent = `${session.solvedCount}問`;
+      document.getElementById('result-zukan-count').textContent = `${saveData.unlockedFlowerIds.length} / 50 しゅるい`;
+
+      showScreen('screen-result');
+
+      if (session.pendingBlooms.length > 0) {
+        const latestBloom = session.pendingBlooms[session.pendingBlooms.length - 1];
+        session.pendingBlooms = [];
+        setTimeout(() => openBloomModal(latestBloom.flower, latestBloom.isNew), 360);
+      }
+    }
+
+    /* ==========================================================================
+       11. 開花モーダル ＆ 全50種 おはなずかん（花のみ表示・黄色い「かざる」ボタン）
+       ========================================================================== */
+    let lastBloomedFlowerId = null;
+    let selectedZukanFlowerId = null;
+    let zukanFilter = 'all';
+
+    function openBloomModal(flower, isNew) {
+      SoundFX.fanfare();
+      lastBloomedFlowerId = flower.id;
+      document.getElementById('bloom-new-badge').innerHTML = isNew
+        ? '<i class="fa-solid fa-sparkles text-amber-500"></i><span>……おや？ あたらしい おはなが さいたよ！</span>'
+        : '<i class="fa-solid fa-sparkles text-amber-500"></i><span>また きれいに おはなが さいたよ！</span>';
+      document.getElementById('bloom-flower-name').textContent = flower.name;
+      document.getElementById('bloom-flower-sci').textContent = flower.sci;
+      document.getElementById('bloom-flower-lang').textContent = `花ことば：${flower.lang}`;
+      document.getElementById('bloom-flower-visual').innerHTML = renderFlowerOnlySVG(flower, true);
+      document.getElementById('bloom-flower-desc').textContent = flower.desc;
+      document.getElementById('modal-bloom').classList.remove('hidden');
+    }
+
+    function setFeaturedFromBloom() {
+      if (lastBloomedFlowerId) {
+        saveData.featuredFlowerId = lastBloomedFlowerId;
+        persistSaveData();
+      }
+      closeBloomModal();
+      renderHomeScreen();
+    }
+
+    function closeBloomModal() {
+      SoundFX.click();
+      document.getElementById('modal-bloom').classList.add('hidden');
+    }
+
+    function openEncyclopediaModal() {
+      SoundFX.click();
+      selectedZukanFlowerId = saveData.featuredFlowerId || null;
+      renderEncyclopediaGrid();
+      document.getElementById('modal-encyclopedia').classList.remove('hidden');
+    }
+
+    function closeEncyclopediaModal() {
+      SoundFX.click();
+      document.getElementById('modal-encyclopedia').classList.add('hidden');
+      renderHomeScreen();
+    }
+
+    function setZukanFilter(filter) {
+      SoundFX.click();
+      zukanFilter = filter;
+      ['all', 'add', 'sub'].forEach(f => {
+        const btn = document.getElementById(`zukan-filter-${f}`);
+        btn.className = f === filter
+          ? 'px-3 py-1 rounded-lg bg-pink-500 text-white'
+          : 'px-3 py-1 rounded-lg text-slate-600 hover:bg-white';
+      });
+      renderEncyclopediaGrid();
+    }
+
+    function inspectZukanFlower(flowerId) {
+      SoundFX.click();
+      selectedZukanFlowerId = flowerId;
+      renderEncyclopediaGrid();
+    }
+
+    function confirmDecorateSelectedFlower() {
+      if (!selectedZukanFlowerId) return;
+      if (!saveData.unlockedFlowerIds.includes(selectedZukanFlowerId)) return;
+      SoundFX.correct();
+      saveData.featuredFlowerId = selectedZukanFlowerId;
+      persistSaveData();
+      renderEncyclopediaGrid();
+    }
+
+    function clearFeaturedFlower() {
+      SoundFX.click();
+      saveData.featuredFlowerId = null;
+      persistSaveData();
+      renderEncyclopediaGrid();
+    }
+
+    function renderEncyclopediaGrid() {
+      document.getElementById('zukan-modal-count').textContent = saveData.unlockedFlowerIds.length;
+
+      const clearBtn = document.getElementById('zukan-clear-featured-btn');
+      if (saveData.featuredFlowerId) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const decorateBtn = document.getElementById('zukan-set-featured-btn');
+      const headerEl = document.getElementById('zukan-detail-header');
+      const textEl = document.getElementById('zukan-detail-text');
+
+      const selectedFlower = selectedZukanFlowerId
+        ? FLOWER_SPECIES.find(f => f.id === selectedZukanFlowerId && saveData.unlockedFlowerIds.includes(f.id))
+        : null;
+
+      if (selectedFlower) {
+        decorateBtn.disabled = false;
+        const isAlreadyFeatured = saveData.featuredFlowerId === selectedFlower.id;
+        headerEl.textContent = `${selectedFlower.name}（${selectedFlower.sci}）｜花ことば：「${selectedFlower.lang}」`;
+        textEl.textContent = selectedFlower.desc + (isAlreadyFeatured ? '　★いま タイトルよこに かざっているよ！' : '');
+      } else {
+        decorateBtn.disabled = true;
+        headerEl.textContent = 'さいた おはなを タップしてみよう！';
+        textEl.textContent = 'おはなを えらんで みぎ下の「かざる」ボタンを おすと、ホームに かざれるよ。';
+      }
+
+      const list = FLOWER_SPECIES.filter(f => zukanFilter === 'all' ? true : f.mode === zukanFilter);
+      const grid = document.getElementById('zukan-grid');
+
+      grid.innerHTML = list.map(flower => {
+        const unlocked = saveData.unlockedFlowerIds.includes(flower.id);
+        const isFeatured = saveData.featuredFlowerId === flower.id;
+        const isSelected = selectedZukanFlowerId === flower.id;
+        const count = saveData.bloomCounts[flower.id] || 0;
+
+        if (!unlocked) {
+          return `
+            <div class="rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 p-2.5 flex flex-col items-center justify-center text-center gap-1 min-h-[168px]">
+              <span class="text-[10px] font-extrabold text-slate-400">No.${String(flower.id).padStart(2, '0')}</span>
+              <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-300 text-xl">
+                <i class="fa-solid fa-seedling"></i>
+              </div>
+              <div class="text-xs font-extrabold text-slate-400">？？？</div>
+              <span class="text-[10px] font-bold text-slate-400">
+                ${flower.mode === 'add' ? 'たし算' : 'ひき算'} ${flower.course === 5 ? 'Sコース' : `コース${flower.course}`}
+              </span>
+            </div>
+          `;
+        }
+
+        const cardBorderCls = isSelected
+          ? 'bg-amber-50/70 border-2 border-amber-500 ring-2 ring-amber-200'
+          : (isFeatured ? 'bg-pink-50/60 border-2 border-pink-400' : 'bg-white hover:bg-pink-50/40 border-2 border-emerald-200');
+
+        return `
+          <button type="button" onclick="inspectZukanFlower(${flower.id})"
+            class="rounded-2xl ${cardBorderCls} p-2.5 flex flex-col items-center justify-between text-center gap-1 min-h-[168px] transition shadow-2xs cursor-pointer relative">
+            <div class="w-full flex items-center justify-between text-[10px] font-extrabold">
+              <span class="text-slate-400">No.${String(flower.id).padStart(2, '0')}</span>
+              ${isFeatured
+                ? '<span class="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900">かざり中</span>'
+                : `<span class="text-emerald-600">×${count}</span>`}
+            </div>
+            <div class="w-16 h-16 flex items-center justify-center shrink-0">
+              ${renderFlowerOnlySVG(flower, false)}
+            </div>
+            <div class="text-[11px] font-extrabold text-slate-800 leading-snug break-keep">${flower.name}</div>
+            <div class="text-[10px] font-bold text-emerald-700">${flower.sci}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       12. PCキーボード入力サポート ＆ 初期化
+       ========================================================================== */
+    document.addEventListener('keydown', (e) => {
+      const playVisible = !document.getElementById('screen-play').classList.contains('hidden');
+      if (!playVisible) return;
+
+      if (
+        !document.getElementById('modal-quit-confirm').classList.contains('hidden') ||
+        !document.getElementById('modal-bloom').classList.contains('hidden')
+      ) {
+      } else if (e.key === '+') {
+        if (session.currentQuestion && session.currentQuestion.type === 'word') {
+          e.preventDefault();
+          selectWordOperator('＋');
+        }
+      } else if (e.key === '-') {
+        if (session.currentQuestion && session.currentQuestion.type === 'word') {
+          e.preventDefault();
+          selectWordOperator('−');
+        }
+      } else if (e.key === '=') {
+        if (session.currentQuestion && session.currentQuestion.type === 'word') {
+          e.preventDefault();
+          pressWordEquals();
+        }
+      } else if (e.key === 'Tab') {
+        if (session.currentQuestion && session.currentQuestion.type === 'word') {
+          e.preventDefault();
+          const nextOrder = { left: 'right', right: 'formulaAns', formulaAns: 'answer', answer: 'left' };
+          setWordActiveField(nextOrder[session.wordActiveField] || 'left');
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (session.isAnswered) {
+          goNextQuestion();
+        } else if (
+          session.currentQuestion &&
+          session.currentQuestion.type === 'word' &&
+          session.wordActiveField === 'left' &&
+          session.wordLeftInput !== ''
+        ) {
+          setWordActiveField('right');
+        } else if (
+          session.currentQuestion &&
+          session.currentQuestion.type === 'word' &&
+          session.wordActiveField === 'right' &&
+          session.wordRightInput !== ''
+        ) {
+          pressWordEquals();
+        } else if (
+          session.currentQuestion &&
+          session.currentQuestion.type === 'word' &&
+          session.wordActiveField === 'formulaAns' &&
+          session.wordFormulaAnsInput !== '' &&
+          session.wordAnswerInput === ''
+        ) {
+          setWordActiveField('answer');
+        } else {
+          submitCurrentAnswer();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSaveData();
+      renderHomeScreen();
+      showScreen('screen-home');
+    });
+  </script>
+</body>
+</html>
